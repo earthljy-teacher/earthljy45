@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>바람길 탐사대 : 지상풍의 비밀</title>
+<style>
+:root{
+  --bg:#0a1530;--panel:#12224a;--panel2:#192c5a;--line:#2b437e;--txt:#e9effc;--sub:#9fb2db;
+  --P:#ff6b6b;--C:#4dabf7;--F:#ffc145;--V:#5ee08a;
+  --em:#ffd166;--em2:#7fdbff;--em3:#ff9ecb;--ok:#5ee08a;--bad:#ff7b7b;
+  --font:'a시네마L','a시네마','a시네마M','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box;font-weight:400 !important;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(ellipse at top,#1b3570 0%,#0a1530 60%);color:var(--txt);font-family:var(--font);min-height:100vh;font-size:15px;line-height:1.55}
+button,input,textarea,select{font-family:var(--font)}
+.em{color:var(--em)}.em2{color:var(--em2)}.em3{color:var(--em3)}.cP{color:var(--P)}.cC{color:var(--C)}.cF{color:var(--F)}.cV{color:var(--V)}.ok{color:var(--ok)}.bad{color:var(--bad)}.sub{color:var(--sub)}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:rgba(8,16,38,.88);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.title{display:flex;flex-direction:column;min-width:220px}
+.title h1{margin:0;font-size:22px;letter-spacing:1px;color:#fff}
+.title h1 span{color:var(--em2)}
+.title small{color:var(--sub);font-size:12.5px}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:7px 12px;border-radius:20px;cursor:pointer;font-size:13.5px;transition:.2s}
+.tab.on{background:linear-gradient(135deg,#2f6fe0,#1c4fb5);color:#fff;border-color:#6fa5ff;box-shadow:0 0 12px rgba(80,150,255,.5)}
+.tab.lock{opacity:.45;cursor:not-allowed}
+.brand{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:4px 10px 4px 4px;margin-left:auto}
+.brand img{width:46px;height:46px;object-fit:contain}
+.brand div{display:flex;flex-direction:column;line-height:1.2}
+.brand b{color:#1b3c8a;font-size:14px}
+.brand span{color:#2b6cb0;font-size:12px}
+main{padding:14px;max-width:1400px;margin:0 auto}
+.stage{display:none}.stage.on{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16.5px;color:var(--em2)}
+.card h4{margin:10px 0 6px;font-size:14.5px;color:var(--em)}
+.cvwrap{background:#061026;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.lab{color:var(--sub);font-size:13.5px;min-width:88px}
+input[type=range]{flex:1;accent-color:#5aa2ff;min-width:120px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s}
+.btn:hover{border-color:#6fa5ff}
+.btn.on{background:#2a5bc4;border-color:#8fb8ff;color:#fff}
+.btn.big{padding:11px 16px;font-size:15.5px;width:100%;background:linear-gradient(135deg,#ff9a3c,#ff6b6b);border:none;color:#fff}
+.btn.go{background:linear-gradient(135deg,#2fbf71,#1f8f58);border:none;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.val{color:var(--em);min-width:64px;text-align:right}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dash div{background:#0d1a3a;border:1px solid #23396d;border-radius:8px;padding:6px 8px;font-size:13px;color:var(--sub)}
+.dash div b{display:block;font-size:16px;color:var(--txt)}
+.bar{height:9px;border-radius:5px;background:#0d1a3a;overflow:hidden;margin:3px 0 6px}
+.bar i{display:block;height:100%;border-radius:5px;transition:width .1s}
+.mis{list-style:none;padding:0;margin:0}
+.mis li{padding:5px 0;border-bottom:1px dashed #263e74;font-size:13.5px;color:var(--sub)}
+.mis li.ok{color:var(--ok)}
+.mis li::before{content:'○ ';color:#5b6f9e}
+.mis li.ok::before{content:'✔ ';color:var(--ok)}
+.pred{background:linear-gradient(135deg,#2a1f55,#1b2a5c);border-color:#7d63d6}
+.opt{display:block;width:100%;text-align:left;margin:5px 0;background:#0e1b3d;border:1px solid #2c4580;color:var(--txt);padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+.opt:hover{border-color:#7fb0ff}
+.opt.right{border-color:var(--ok);background:#0f3324}
+.opt.wrong{border-color:var(--bad);background:#3a1420}
+.fb{margin-top:6px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:#0d1a3a;display:none}
+.tip{background:#0d1a3a;border-left:3px solid var(--em);padding:8px 10px;border-radius:6px;font-size:13.5px;color:#d6e0f7;margin-top:8px}
+.npc{display:flex;gap:12px;align-items:flex-start}
+.npc .face{font-size:46px;line-height:1}
+.npc .bubble{background:#fff;color:#1d2b4f;border-radius:14px;padding:12px 14px;position:relative;flex:1}
+.npc .bubble .em{color:#d9480f}.npc .bubble .em2{color:#1971c2}
+.intro{max-width:980px;margin:0 auto}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media(max-width:760px){.road{grid-template-columns:1fr 1fr}}
+.road div{background:#0e1c40;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.road div .n{font-size:26px;color:var(--em2)}
+input[type=text],textarea{width:100%;background:#0b1736;border:1px solid #2c4580;color:var(--txt);border-radius:9px;padding:9px 10px;font-size:15px}
+textarea{min-height:96px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips .btn{flex:1;min-width:70px;padding:8px 6px;font-size:13.5px}
+.dgrid{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+@media(max-width:820px){.dgrid{grid-template-columns:1fr}}
+#cv1t{max-width:340px;margin:0 auto;border-radius:8px}
+.steps{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.steps>span{padding:4px 8px;border-radius:6px;background:#0d1a3a;color:#6f80aa}
+.steps>span.on{background:#3a2a10;color:var(--em)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{border:1px solid #2b437e;padding:6px;text-align:center}
+table.t th{background:#16295a;color:var(--em2)}
+.modal{position:fixed;inset:0;background:rgba(3,8,22,.78);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid #5a7fd0;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.modal .box.wide{max-width:900px}
+.qcard{background:#0f1d42;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.qcard .q{color:#fff;margin-bottom:6px}
+.qcard .q .n{color:var(--em2)}
+.grade{font-size:96px;line-height:1;text-align:center;text-shadow:0 0 24px currentColor}
+.complete{text-align:center;font-size:34px;letter-spacing:4px;color:var(--em);text-shadow:0 0 18px #ff9a3c}
+.stat{display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.recom{background:#2a1a12;border:1px solid #a8642e;border-radius:10px;padding:10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f3d84;border:1px solid #8fb8ff;color:#fff;padding:10px 18px;border-radius:24px;z-index:200;display:none;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea img{width:100%;height:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><h1>바람길 탐사대 : <span>지상풍의 비밀</span></h1><small>지구시스템과학 Ⅲ. 강수 과정과 대기의 운동 — 지상에서 부는 바람</small></div>
+  <nav id="nav"></nav>
+  <div class="brand"><img id="logoImg" alt="EARTH LJY"><div><b>EARTH LJY</b><span>earthljy@ai.jne.kr</span></div></div>
+</header>
+
+<main>
+<!-- ================= STAGE 0 : INTRO ================= -->
+<section class="stage on" id="st0">
+ <div class="intro">
+  <div class="card">
+   <div class="npc"><div class="face">🌬️</div>
+    <div class="bubble">반가워요, 신입 대원! 나는 기상 관측대장 <span class="em2">바람이</span>예요.<br>
+    상층에서는 바람이 등압선과 나란하게 부는데(<span class="em2">지균풍</span>), 지표면 근처 <span class="em">약 1 km 아래</span>로 내려오면 바람이 등압선을 비스듬히 가로질러 불어요. 범인은 바로 <span class="em">마찰력</span>!<br>
+    기압 경도력·전향력·마찰력이 어떻게 평형을 이루는지 직접 조종하며 <span class="em">지상풍의 비밀</span>을 밝혀 봅시다.</div></div>
+  </div>
+  <div class="road">
+   <div><div class="n">1</div>직선 등압선<br><span class="sub">세 힘의 평형 실험실</span></div>
+   <div><div class="n">2</div>지상 고·저기압<br><span class="sub">나선형 기류 관측</span></div>
+   <div><div class="n">3</div>상층 vs 지상<br><span class="sub">각도기로 경각 측정</span></div>
+   <div><div class="n">4</div>학습 점검<br><span class="sub">퀴즈 · 서술형 → 미션 성공</span></div>
+  </div>
+  <div class="card">
+   <h3>대원 등록</h3>
+   <div class="row"><span class="lab">학번</span><input type="text" id="stuNum" placeholder="예) 20315"></div>
+   <div class="row"><span class="lab">이름</span><input type="text" id="stuName" placeholder="이름을 입력하세요"></div>
+   <div class="tip">📌 각 단계의 <span class="em">미션</span>을 완료하면 다음 단계가 열려요. 미션 성공 화면에서는 수행 과정을 바탕으로 <span class="em2">A~F 등급</span>이 매겨지고, 결과를 이미지로 저장할 수 있어요.</div>
+   <div class="row" style="margin-top:12px"><button class="btn big" id="startBtn">탐사 시작하기 ▶</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= STAGE 1 ================= -->
+<section class="stage" id="st1">
+ <div class="grid">
+  <div>
+   <div class="cvwrap"><canvas id="cv1"></canvas></div>
+   <div class="card" style="margin-top:12px">
+    <h3>힘의 변화 과정</h3>
+    <div class="steps" id="s1steps">
+     <span>① 마찰력(<span class="cF">F<sub>f</sub></span>) 발생 → 풍속(<span class="cV">v</span>) 감소</span>
+     <span>② 풍속 감소 → 전향력(<span class="cC">F<sub>C</sub></span> = fv) 감소 → <span class="cP">F<sub>P</sub></span> &gt; <span class="cC">F<sub>C</sub></span></span>
+     <span>③ 공기 덩어리가 기압 경도력 쪽(저기압 쪽)으로 휘어짐</span>
+     <span>④ <span class="cP">F<sub>P</sub></span> + <span class="cC">F<sub>C</sub></span> + <span class="cF">F<sub>f</sub></span> = 0 → 새로운 경각(θ)으로 등속 직선 운동</span>
+    </div>
+    <div class="tip">⚠️ <span class="em">전향력</span>은 항상 바람 방향의 <span class="em2">오른쪽 직각</span>(북반구, 남반구는 왼쪽), <span class="em">마찰력</span>은 항상 바람의 <span class="em2">정반대 방향</span>으로 작용해요. 화면의 화살표도 바람 방향을 따라 함께 돌아가는지 확인해 보세요.</div>
+   </div>
+   <div class="card pred" id="s1pred">
+    <h3>🔮 예측하기</h3>
+    <div class="q">상층에서 지균풍으로 불던 공기가 지표면 가까이 내려와 <span class="em">마찰력</span>을 받으면 바람은 어떻게 될까?</div>
+    <div id="s1predOpts"></div><div class="fb" id="s1predFb"></div>
+   </div>
+   <div class="card">
+    <h3>실시간 계기판</h3>
+    <div class="dgrid"><div>
+    <div class="dash" id="s1dash"></div>
+    <h4>힘의 크기 비교</h4>
+    <div class="sub" style="font-size:13px"><span class="cP">기압 경도력 F<sub>P</sub></span></div><div class="bar"><i id="bP" style="background:var(--P)"></i></div>
+    <div class="sub" style="font-size:13px"><span class="cC">전향력 F<sub>C</sub></span></div><div class="bar"><i id="bC" style="background:var(--C)"></i></div>
+    <div class="sub" style="font-size:13px"><span class="cF">마찰력 F<sub>f</sub></span></div><div class="bar"><i id="bF" style="background:var(--F)"></i></div>
+    </div><div>
+    <h4>힘의 삼각형 (머리-꼬리 연결)</h4>
+    <canvas id="cv1t"></canvas>
+    <div class="tip">tan θ = <span class="cF">F<sub>f</sub></span> / <span class="cC">F<sub>C</sub></span> = kv / fv = <span class="em">k / f</span><br>v = F<sub>P</sub> / √(k² + f²) &nbsp;&nbsp; (지균풍 v<sub>g</sub> = F<sub>P</sub> / f)<br>
+    전향력이 0이 아닌 한(적도 제외) tan θ는 유한하므로 <span class="em">θ &lt; 90°</span> — 지상풍은 등압선에 완전히 수직으로 불 수 없어요.</div>
+    </div></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>🎯 미션</h3><ul class="mis" id="s1mis"></ul>
+    <button class="btn go" id="s1next" style="width:100%;margin-top:10px" disabled>다음 단계 : 지상 고·저기압 ▶</button></div>
+   <div class="card">
+    <h3>조종 패널</h3>
+    <div class="row"><span class="lab">반구</span><div class="chips" style="flex:1"><button class="btn on" data-h="1">북반구</button><button class="btn" data-h="-1">남반구</button></div></div>
+    <div class="row"><span class="lab">위도</span><input type="range" id="s1lat" min="0" max="90" value="37"><span class="val" id="s1latV">37°</span></div>
+    <div class="row"><span class="lab">등압선 간격</span><input type="range" id="s1gap" min="40" max="110" value="60"><span class="val" id="s1gapV">보통</span></div>
+    <h4>지표면 거칠기</h4>
+    <div class="chips" id="s1surf"><button class="btn" data-s="sea">🌊 해상</button><button class="btn on" data-s="plain">🌾 평지·초원</button><button class="btn" data-s="city">🏙️ 도심·산악</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn big" id="s1fric" disabled>⬇ 마찰력 적용 (지표면으로 하강)</button></div>
+    <div class="sub" style="font-size:12.5px" id="s1fricNote">※ 먼저 위의 예측하기에 답하세요.</div>
+    <div class="row"><span class="lab">마찰 계수 k</span><input type="range" id="s1k" min="0" max="200" value="0"><span class="val" id="s1kV">0.00</span></div>
+    <div class="row"><span class="lab">재생 속도</span><div class="chips" style="flex:1" id="s1spd"><button class="btn" data-v="0.5">×0.5</button><button class="btn on" data-v="1">×1</button><button class="btn" data-v="2">×2</button><button class="btn" data-v="4">×4</button></div></div>
+   </div>
+</div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= STAGE 2 ================= -->
+<section class="stage" id="st2">
+ <div class="grid">
+  <div>
+   <div class="cvwrap"><canvas id="cv2"></canvas></div>
+   <div class="card" style="margin-top:12px">
+    <h3>지상 고·저기압 정리 (북반구 기준)</h3>
+    <table class="t"><tr><th>구분</th><th>회전 방향</th><th>유입·유출</th><th>연직 운동 · 날씨</th></tr>
+     <tr><td class="cP">지상 저기압</td><td id="tLow1">?</td><td id="tLow2">?</td><td id="tLow3">?</td></tr>
+     <tr><td class="cC">지상 고기압</td><td id="tHigh1">?</td><td id="tHigh2">?</td><td id="tHigh3">?</td></tr></table>
+    <div class="tip">관측을 마치면 표가 채워져요. 남반구에서는 전향력 방향이 반대라서 <span class="em">저기압은 시계 방향 수렴, 고기압은 반시계 방향 발산</span>으로 바뀌어요. 등압선이 원형일 때는 세 힘의 합력이 <span class="em2">구심력</span> 역할을 해서 나선형으로 돌아요.</div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>🎯 미션</h3><ul class="mis" id="s2mis"></ul>
+    <button class="btn go" id="s2next" style="width:100%;margin-top:10px" disabled>다음 단계 : 상층 vs 지상 ▶</button></div>
+   <div class="card">
+    <h3>조종 패널</h3>
+    <div class="row"><span class="lab">기압 배치</span><div class="chips" style="flex:1" id="s2type"><button class="btn on" data-t="low">🔴 지상 저기압</button><button class="btn" data-t="high">🔵 지상 고기압</button></div></div>
+    <div class="row"><span class="lab">반구</span><div class="chips" style="flex:1" id="s2hemi"><button class="btn on" data-h="1">북반구</button><button class="btn" data-h="-1">남반구</button></div></div>
+    <div class="row"><span class="lab">고도·지표면</span></div>
+    <div class="chips" id="s2surf"><button class="btn" data-s="upper">☁️ 상층(마찰 없음)</button><button class="btn" data-s="sea">🌊 해상</button><button class="btn on" data-s="plain">🌾 평지</button><button class="btn" data-s="city">🏙️ 도심</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn big" id="s2go">🎈 공기 덩어리 띄우기</button></div>
+    <div id="s2rev"></div>
+    <div class="row"><label class="sub" style="font-size:13.5px"><input type="checkbox" id="s2showF" checked> 노란 테두리 공기 덩어리의 힘 벡터 보기</label></div>
+   </div>
+   <div class="card">
+    <h3>관측 결과</h3>
+    <div class="dash" id="s2dash"></div>
+    <h4>연직 단면 (옆에서 본 모습)</h4>
+    <canvas id="cv2s"></canvas>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= STAGE 3 ================= -->
+<section class="stage" id="st3">
+ <div class="grid">
+  <div>
+   <div class="cvwrap"><canvas id="cv3"></canvas></div>
+   <div class="card" style="margin-top:12px">
+    <h3>해 보기 : 지상과 상층에서의 바람 방향 비교하기</h3>
+    <div class="sub">겨울철 <span class="em">서고동저형</span> 기압 배치예요. 같은 위치에서 <span class="em3">850 hPa 상층 일기도의 등고선</span>과 <span class="em2">지상 일기도의 등압선</span>을 비교하고, 각도기로 지상풍이 등압선과 이루는 <span class="em">경각</span>을 직접 측정해 보세요.</div>
+    <div class="tip">각도기 사용법 : ① 관측 지점 선택 → ② '각도기 켜기' → ③ 각도기 기준선(노란 선, 0°)은 등압선과 나란하게 자동으로 놓여요 → ④ 화면을 끌어 빨간 측정 팔을 <span class="em2">흰색 지상풍 화살표</span>에 맞추기 → ⑤ '측정값 기록'</div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>🎯 미션</h3><ul class="mis" id="s3mis"></ul>
+    <button class="btn go" id="s3next" style="width:100%;margin-top:10px" disabled>다음 단계 : 학습 점검 ▶</button></div>
+   <div class="card">
+    <h3>일기도 레이어</h3>
+    <div class="chips" id="s3layer"><button class="btn on" data-l="sfc">지상 일기도</button><button class="btn" data-l="up">상층 850 hPa</button><button class="btn" data-l="both">겹쳐 보기</button></div>
+    <h4>관측 지점</h4>
+    <div class="chips" id="s3pt"><button class="btn on" data-p="0">A 남해안</button><button class="btn" data-p="1">B 내륙 산지</button><button class="btn" data-p="2">C 동해 해상</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="s3prot" style="flex:1">📐 각도기 켜기</button><button class="btn go" id="s3rec" style="flex:1">측정값 기록</button></div>
+    <div class="dash"><div>각도기 읽음 값<b id="s3read">-</b></div><div>풍향<b id="s3dir">-</b></div></div>
+    <div class="fb" id="s3fb"></div>
+    <h4>측정 기록</h4>
+    <table class="t" id="s3log"><tr><th>지점</th><th>측정값</th><th>실제 경각</th><th>판정</th></tr></table>
+   </div>
+   <div class="card">
+    <h3>고도에 따른 바람 변화</h3>
+    <div class="row"><span class="lab">고도</span><input type="range" id="s3alt" min="0" max="1500" step="50" value="0"><span class="val" id="s3altV">0 m</span></div>
+    <div class="dash" id="s3altDash"></div>
+    <canvas id="cv3p" style="margin-top:8px"></canvas>
+    <div class="tip">마찰의 영향은 고도가 높아질수록 줄어들어 약 <span class="em">1 km</span> 위의 자유 대기에서는 사라져요. 고도를 올리면 바람은 점점 <span class="em2">빨라지고</span> 등압선과 <span class="em2">나란해져요</span>.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= STAGE 4 ================= -->
+<section class="stage" id="st4">
+ <div style="max-width:960px;margin:0 auto">
+  <div class="card"><h3>📝 학습 점검 퀴즈</h3><div class="sub">힘·바람의 방향은 모두 <span class="em">북반구</span> 기준이에요. 틀리면 피드백을 읽고 다시 골라 보세요. (처음 고른 답으로 점수가 매겨져요)</div></div>
+  <div id="quizBox"></div>
+  <div class="card"><h3>✍️ 서술형 문항</h3><div class="sub">핵심 낱말을 넣어 문장으로 써 보세요. 정답이면 <span class="em2">모범 답안</span>이 공개돼요.</div></div>
+  <div id="essayBox"></div>
+  <button class="btn big" id="s4next" disabled>🏆 미션 결과 확인하기</button>
+ </div>
+</section>
+
+<!-- ================= STAGE 5 ================= -->
+<section class="stage" id="st5">
+ <div style="max-width:1000px;margin:0 auto" id="resultBox"></div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+const LOGO="data:image/png;base64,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";
+const MAIL=document.querySelector('.brand span').textContent;
+document.getElementById('logoImg').src=LOGO;
+const logoImgObj=new Image();logoImgObj.src=LOGO;
+const FF="'a시네마L','a시네마','a시네마M','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+const FONT=s=>s+'px '+FF;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const D2R=Math.PI/180;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CC={};['--P','--C','--F','--V','--em','--ok','--em2','--em3'].forEach(v=>CC[v]=getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+
+function setupCv(cv,w,h){const d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);cv._w=w;cv._h=h;return c;}
+function cvPt(cv,e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv._w/r.width,y:(e.clientY-r.top)*cv._h/r.height};}
+function arrow(c,x,y,dx,dy,col,lab,w){w=w||3;const L=Math.hypot(dx,dy);if(L<3)return;const ux=dx/L,uy=dy/L,hx=x+dx,hy=y+dy,hs=Math.min(13,L*.45);
+ c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(hx-ux*hs*.6,hy-uy*hs*.6);c.stroke();
+ c.beginPath();c.moveTo(hx,hy);c.lineTo(hx-ux*hs-uy*hs*.55,hy-uy*hs+ux*hs*.55);c.lineTo(hx-ux*hs+uy*hs*.55,hy-uy*hs-ux*hs*.55);c.closePath();c.fill();
+ if(lab){c.font=FONT(14);c.textAlign='center';c.textBaseline='middle';const tx=hx+ux*18,ty=hy+uy*18;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(lab,tx,ty);c.fillText(lab,tx,ty);}c.restore();}
+function toast(m,t){const e=$('#toast');e.innerHTML=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',t||2600);}
+function modal(html,wide){$('#modalBox').className='box'+(wide?' wide':'');$('#modalBox').innerHTML=html;$('#modal').classList.add('on');}
+function closeModal(){$('#modal').classList.remove('on');}
+function hash(i,j){let h=(i*374761393+j*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
+
+/* ============ GLOBAL LOG ============ */
+const L={name:'',num:'',
+ s1:{pred:null,predFirst:null,predRetry:false,m1:false,presets:new Set(),latLow:false,latHigh:false,sh:false},
+ s2:{pred:{low:null,high:null},predRetry:{low:false,high:false},obsLow:0,obsHigh:0,obsSH:0},
+ s3:{overlay:false,meas:{},att:{},first:{},retry:{},tries:0,altLow:false,altHigh:false},
+ quiz:{},essay:{},review:{}};
+const unlocked=[true,false,false,false,false,false];
+let cur=0;
+const TABS=['0 시작','1 직선 등압선','2 지상 고·저기압','3 상층 vs 지상','4 학습 점검','5 미션 성공'];
+function renderNav(){$('#nav').innerHTML=TABS.map((t,i)=>`<button class="tab ${i===cur?'on':''} ${unlocked[i]?'':'lock'}" data-i="${i}">${unlocked[i]?'':'🔒 '}${t}</button>`).join('');
+ $$('#nav .tab').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked[i]){toast('🔒 이전 단계의 미션을 모두 완료해야 열려요!');return;}go(i);});}
+function go(i){cur=i;$$('.stage').forEach((s,k)=>s.classList.toggle('on',k===i));renderNav();closeModal();window.scrollTo({top:0,behavior:'smooth'});if(i===5)renderResult();backBtn();}
+function lockedMsg(){toast('🎯 이 단계의 미션을 모두 완료해야 다음 단계가 열려요!');}
+function unlock(i){if(!unlocked[i]){unlocked[i]=true;renderNav();if(i>1)toast('🔓 새로운 단계가 열렸어요!');}}
+$('#startBtn').onclick=()=>{L.name=$('#stuName').value.trim();L.num=$('#stuNum').value.trim();if(!L.name){toast('이름을 입력해 주세요.');return;}unlock(1);go(1);};
+
+/* ============ STAGE 1 : 직선 등압선 ============ */
+const cv1=$('#cv1'),c1=setupCv(cv1,760,500);
+const cv1t=$('#cv1t'),c1t=setupCv(cv1t,340,210);
+const KP={sea:{k:0.27,n:'해상'},plain:{k:0.58,n:'평지·초원'},city:{k:0.84,n:'도심·산악'}};
+const S1={hemi:1,lat:37,gap:60,k:0,kT:0,surf:'plain',atSfc:false,alt:1.5,altT:1.5,ux:0,uy:0,x:0,y:0,trail:[],t:0,trT:0,fricT:-1,phase:0,speed:1,eqT:0,eq:false,acc:0,custom:false};
+function f1(){return S1.hemi*Math.sin(S1.lat*D2R)/Math.sin(37*D2R);}
+function G1(){return 3600/S1.gap;}
+function s1Geo(){const f=f1(),G=G1();if(Math.abs(f)>0.05){S1.ux=G/f;S1.uy=0;}else{S1.ux=0;S1.uy=0;}S1.eqT=0;S1.eq=false;}
+s1Geo();
+const P1=[['풍속이 느려지고, 저기압 쪽으로 휘어 등압선을 비스듬히 가로질러 분다.',1,'정답이에요! 마찰력이 풍속을 줄이면 전향력도 함께 작아져서 기압 경도력 쪽으로 휘어져요. 직접 확인해 봅시다.'],
+ ['풍속이 빨라지고, 고기압 쪽으로 휘어진다.',0,'마찰력은 바람의 반대 방향으로 작용하니 풍속을 빠르게 할 수 없어요. 시뮬레이션으로 확인해 봅시다.'],
+ ['풍속만 느려지고, 방향은 등압선과 나란하게 유지된다.',0,'풍속이 느려지면 전향력(fv)도 작아져 힘의 평형이 깨져요. 그 결과 방향이 어떻게 바뀌는지 확인해 봅시다.'],
+ ['등압선에 수직으로 저기압을 향해 곧장 분다.',0,'전향력이 0이 아니면 바람은 등압선에 수직으로 불 수 없어요. 시뮬레이션에서 각도를 확인해 봅시다.']];
+function renderS1Pred(review){$('#s1predOpts').innerHTML=P1.map((o,i)=>`<button class="opt" data-i="${i}">${'①②③④'[i]} ${o[0]}</button>`).join('');
+ const fb=$('#s1predFb');if(review){fb.style.display='block';fb.innerHTML='<span class="em3">🔁 보충 도전</span> : 다시 관찰한 결과를 바탕으로 한 번 더 골라 보세요. 맞히면 예측 점수가 일부 회복돼요.';}
+ $$('#s1predOpts .opt').forEach(b=>b.onclick=()=>{const o=P1[+b.dataset.i];
+  if(L.review.s1pred){if(!L.review.s1pred.obs){toast('먼저 ‘마찰력 적용’으로 ④ 평형까지 다시 관찰하세요.');return;}
+   b.classList.add(o[1]?'right':'wrong');if(o[1]){L.s1.predRetry=true;delete L.review.s1pred;fb.innerHTML='<span class="ok">✔ 보충 도전 성공! 예측 점수가 회복되었어요.</span> '+o[2];backBtn();}
+   else{L.review.s1pred.obs=false;fb.innerHTML='<span class="bad">✖ 아직 아니에요.</span> 마찰력을 다시 적용해 ④ 평형까지 관찰한 뒤 다시 도전하세요.';setTimeout(()=>renderS1Pred(false),1500);}return;}
+  if(L.s1.pred!==null)return;
+  L.s1.predFirst=!!o[1];L.s1.pred=+b.dataset.i;
+  b.classList.add(o[1]?'right':'wrong');fb.style.display='block';fb.innerHTML=(o[1]?'<span class="ok">✔ </span>':'<span class="bad">✖ 예측 기록됨 — </span>')+o[2];
+  $('#s1fric').disabled=false;$('#s1fricNote').textContent='※ 지표면을 고른 뒤 버튼을 눌러 보세요. 노란 점선은 공기 덩어리가 지나온 길이에요.';s1Mis();});}
+renderS1Pred(false);
+$$('#st1 [data-h]').forEach(b=>b.onclick=()=>{S1.hemi=+b.dataset.h;$$('#st1 [data-h]').forEach(x=>x.classList.toggle('on',x===b));s1Param();});
+$('#s1lat').oninput=e=>{S1.lat=+e.target.value;$('#s1latV').textContent=S1.lat+'°';s1Param();};
+$('#s1gap').oninput=e=>{S1.gap=+e.target.value;$('#s1gapV').textContent=S1.gap<55?'좁음':S1.gap>85?'넓음':'보통';s1Param();};
+function s1Param(){if(!S1.atSfc&&S1.kT===0)s1Geo();S1.eqT=0;S1.eq=false;S1.trail=[];}
+$$('#s1surf .btn').forEach(b=>b.onclick=()=>{S1.surf=b.dataset.s;S1.custom=false;$$('#s1surf .btn').forEach(x=>x.classList.toggle('on',x===b));
+ if(S1.atSfc){S1.kT=KP[S1.surf].k;S1.fricT=S1.t;S1.phase=1;S1.eqT=0;S1.eq=false;S1.trail=[];syncK();}});
+function syncK(){$('#s1k').value=Math.round(S1.kT*100);$('#s1kV').textContent=S1.kT.toFixed(2);}
+$('#s1fric').onclick=()=>{if(!S1.atSfc){S1.atSfc=true;S1.altT=0.3;S1.kT=KP[S1.surf].k;S1.custom=false;S1.fricT=S1.t;S1.phase=1;S1.eqT=0;S1.eq=false;S1.trail=[];
+  $('#s1fric').textContent='⬆ 상층으로 복귀 (마찰력 제거)';}else{S1.atSfc=false;S1.altT=1.5;S1.kT=0;S1.fricT=-1;S1.phase=0;$('#s1fric').textContent='⬇ 마찰력 적용 (지표면으로 하강)';S1.trail=[];}syncK();};
+$('#s1k').oninput=e=>{if($('#s1fric').disabled){e.target.value=0;toast('먼저 예측하기에 답하세요.');return;}S1.kT=e.target.value/100;$('#s1kV').textContent=S1.kT.toFixed(2);S1.custom=true;S1.eqT=0;S1.eq=false;
+ if(S1.kT>0&&!S1.atSfc){S1.atSfc=true;S1.altT=0.3;$('#s1fric').textContent='⬆ 상층으로 복귀 (마찰력 제거)';}};
+$$('#s1spd .btn').forEach(b=>b.onclick=()=>{S1.speed=+b.dataset.v;$$('#s1spd .btn').forEach(x=>x.classList.toggle('on',x===b));});
+
+function s1Step(dt){const sd=dt*S1.speed;const n=Math.max(1,Math.ceil(sd/0.004)),h=sd/n;const f=f1(),G=G1();
+ S1.k+=(S1.kT-S1.k)*Math.min(1,sd*1.6);if(Math.abs(S1.k-S1.kT)<0.003)S1.k=S1.kT;S1.alt+=(S1.altT-S1.alt)*Math.min(1,sd*1.4);
+ let k=S1.k;if(Math.abs(f)<0.03&&k<0.03)k=0.03;let ax=0,ay=0;
+ for(let i=0;i<n;i++){ax=f*S1.uy-k*S1.ux;ay=G-f*S1.ux-k*S1.uy;S1.ux+=ax*h;S1.uy+=ay*h;S1.x+=S1.ux*h;S1.y+=S1.uy*h;}
+ S1.t+=sd;S1.acc=Math.hypot(ax,ay);S1.trT+=sd;if(S1.trT>0.05){S1.trT=0;S1.trail.push([S1.x,S1.y]);if(S1.trail.length>500)S1.trail.shift();}
+ if(S1.acc<0.03*G&&Math.abs(S1.k-S1.kT)<0.005)S1.eqT+=sd;else S1.eqT=0;
+ const wasEq=S1.eq;S1.eq=S1.eqT>1.0;
+ if(S1.fricT>=0){const FP=G,FC=Math.abs(f)*Math.hypot(S1.ux,S1.uy);const th=Math.atan2(S1.uy,Math.abs(S1.ux))/D2R;
+  if(S1.phase===1&&S1.t-S1.fricT>0.6&&FC<0.97*FP)S1.phase=2;
+  if(S1.phase===2&&th>4)S1.phase=3;
+  if(S1.phase===3&&S1.eq)S1.phase=4;}
+ if(S1.eq&&!wasEq)s1Record();
+}
+function s1Record(){let ch=false;
+ if(L.review.s1pred&&!L.review.s1pred.obs&&S1.kT>0&&S1.phase===4){L.review.s1pred.obs=true;renderS1Pred(true);toast('🔁 다시 관찰 완료! 이제 예측 문제에 다시 도전하세요.');}
+ if(S1.kT>0){if(S1.phase===4&&!L.s1.m1){L.s1.m1=true;ch=true;toast('✔ 새로운 평형 도달! 등속 직선 운동을 확인했어요.');}
+  if(!S1.custom&&S1.hemi===1&&S1.lat>=30&&S1.lat<=45&&!L.s1.presets.has(S1.surf)){L.s1.presets.add(S1.surf);ch=true;setTimeout(()=>toast('✔ '+KP[S1.surf].n+' 지표면 평형 관측 완료 (경각 '+(Math.atan2(S1.kT,Math.abs(f1()))/D2R).toFixed(0)+'°)'),900);}
+  if(S1.lat<=20&&S1.lat>0&&!L.s1.latLow){L.s1.latLow=true;ch=true;toast('✔ 저위도 관측 완료');}
+  if(S1.lat>=60&&!L.s1.latHigh){L.s1.latHigh=true;ch=true;toast('✔ 고위도 관측 완료');}
+  if(S1.hemi===-1&&!L.s1.sh){L.s1.sh=true;ch=true;toast('✔ 남반구 지상풍 관측 완료');}}
+ if(ch)s1Mis();}
+function s1Mis(){const m=[[L.s1.pred!==null,'예측하기에 답하기'],[L.s1.m1,'마찰력 적용 → 새로운 평형(④단계)까지 관찰하기'],
+ [L.s1.presets.size===3,`북반구 중위도(30~45°)에서 해상·평지·도심 프리셋 평형 비교하기 (${L.s1.presets.size}/3)`],
+ [L.s1.latLow&&L.s1.latHigh,'마찰이 있을 때 저위도(≤20°)와 고위도(≥60°) 경각 비교하기'],[L.s1.sh,'남반구에서 지상풍 평형 관측하기']];
+ $('#s1mis').innerHTML=m.map(x=>`<li class="${x[0]?'ok':''}">${x[1]}</li>`).join('');
+ const ok=m.every(x=>x[0]);$('#s1next').disabled=!ok;if(ok)unlock(2);}
+$('#s1next').onclick=()=>go(2);
+
+const SKY=['#2c5b9c','#7fb2e5'],GROUND={sea:'#1a5a8a',plain:'#3d7a3a',city:'#4e5666'};
+function s1Draw(){const c=c1,W=760,H=500,f=f1(),G=G1();const ga=clamp((1.15-S1.alt)/0.8,0,1),ca=clamp((S1.alt-0.5)/0.9,0,1);
+ let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,SKY[0]);g.addColorStop(1,SKY[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const sk=S1.custom?'plain':S1.surf;c.globalAlpha=ga;c.fillStyle=GROUND[sk];c.fillRect(0,0,W,H);c.globalAlpha=1;
+ const cx=S1.x,cy=S1.y,SX=wx=>W/2+(wx-cx),SY=wy=>H/2-(wy-cy);
+ const cell=80,ix0=Math.floor((cx-W/2)/cell)-1,ix1=Math.ceil((cx+W/2)/cell)+1,iy0=Math.floor((cy-H/2)/cell)-1,iy1=Math.ceil((cy+H/2)/cell)+1;
+ for(let i=ix0;i<=ix1;i++)for(let j=iy0;j<=iy1;j++){const r=hash(i,j),r2=hash(j+3,i+7);const px=SX(i*cell+r*cell),py=SY(j*cell+r2*cell);
+  if(ga>0.02){c.globalAlpha=ga*0.55;
+   if(sk==='sea'){c.strokeStyle='#bfe3ff';c.lineWidth=1.6;c.beginPath();c.arc(px,py,7,Math.PI*1.1,Math.PI*1.9);c.stroke();c.beginPath();c.arc(px+13,py,7,Math.PI*1.1,Math.PI*1.9);c.stroke();}
+   else if(sk==='plain'){c.strokeStyle='#a8e07a';c.lineWidth=1.6;for(let q=-1;q<=1;q++){c.beginPath();c.moveTo(px+q*4,py);c.lineTo(px+q*6,py-9);c.stroke();}}
+   else{c.fillStyle='#9aa4b8';c.fillRect(px,py-18*r,14,18*r+6);c.fillStyle='#c7cedb';c.fillRect(px+16,py-26*r2,10,26*r2+6);}}
+  if(ca>0.02&&r>0.55){c.globalAlpha=ca*0.35;c.fillStyle='#fff';c.beginPath();c.arc(px,py,14,0,7);c.arc(px+14,py-6,16,0,7);c.arc(px+30,py,12,0,7);c.fill();}}
+ c.globalAlpha=1;
+ const n0=Math.floor((cy-H/2)/S1.gap)-1,n1=Math.ceil((cy+H/2)/S1.gap)+1;c.font=FONT(13);c.textBaseline='middle';
+ for(let n=n0;n<=n1;n++){const sy=SY(n*S1.gap);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.beginPath();c.moveTo(0,sy);c.lineTo(W,sy);c.stroke();
+  const p=1012-4*n;c.fillStyle='rgba(6,16,38,.75)';c.fillRect(6,sy-10,76,20);c.fillStyle='#fff';c.textAlign='left';c.fillText(p+' hPa',10,sy);}
+ c.font=FONT(15);c.textAlign='center';c.fillStyle='rgba(6,16,38,.7)';c.fillRect(W/2-120,6,240,24);c.fillRect(W/2-120,H-30,240,24);
+ c.fillStyle='#ffb3b3';c.fillText('▲ 저기압 쪽 (기압 낮음)',W/2,18);c.fillStyle='#a9d4ff';c.fillText('▼ 고기압 쪽 (기압 높음)',W/2,H-18);
+ if(S1.trail.length>1){c.strokeStyle='rgba(255,240,160,.9)';c.lineWidth=2.5;c.setLineDash([6,5]);c.beginPath();S1.trail.forEach((p,i)=>{const X=SX(p[0]),Y=SY(p[1]);i?c.lineTo(X,Y):c.moveTo(X,Y);});c.lineTo(W/2,H/2);c.stroke();c.setLineDash([]);}
+ const sp=Math.hypot(S1.ux,S1.uy);const th=sp>0.5?Math.atan2(S1.uy,Math.abs(S1.ux))/D2R:0;
+ if(sp>0.5){const dir=S1.ux>=0?1:-1;c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([3,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(W/2-dir*20,H/2);c.lineTo(W/2+dir*130,H/2);c.stroke();c.setLineDash([]);
+  const a0=dir>0?0:Math.PI,a1=Math.atan2(-S1.uy,S1.ux);let dl=a1-a0;while(dl>Math.PI)dl-=2*Math.PI;while(dl<-Math.PI)dl+=2*Math.PI;
+  if(Math.abs(th)>0.8){c.strokeStyle=CC['--em'];c.lineWidth=2.2;c.beginPath();c.arc(W/2,H/2,62,a0,a0+dl,dl<0);c.stroke();}
+  const mid=a0+dl/2;c.font=FONT(15);c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.7)';const tx=W/2+Math.cos(mid)*92,ty=H/2+Math.sin(mid)*92+(Math.abs(th)<8?18:0);
+  c.strokeText('θ = '+Math.abs(th).toFixed(1)+'°',tx,ty);c.fillStyle=CC['--em'];c.fillText('θ = '+Math.abs(th).toFixed(1)+'°',tx,ty);}
+ const gr=c.createRadialGradient(W/2,H/2,2,W/2,H/2,26);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.beginPath();c.arc(W/2,H/2,26,0,7);c.fill();
+ c.fillStyle='#fff8d0';c.strokeStyle='#333';c.lineWidth=1.5;c.beginPath();c.arc(W/2,H/2,11,0,7);c.fill();c.stroke();
+ const s=1.5,FCx=f*S1.uy,FCy=-f*S1.ux,FFx=-S1.k*S1.ux,FFy=-S1.k*S1.uy;
+ arrow(c,W/2,H/2,0,-G*s,CC['--P'],'Fp 기압 경도력',4);
+ arrow(c,W/2,H/2,FCx*s,-FCy*s,CC['--C'],'Fc 전향력',4);
+ if(S1.k>0.005)arrow(c,W/2,H/2,FFx*s,-FFy*s,CC['--F'],'Ff 마찰력',4);
+ const vl=sp*1.3,vs=vl>190?190/vl:1;arrow(c,W/2,H/2,S1.ux*1.3*vs,-S1.uy*1.3*vs,CC['--V'],'v 바람',5);
+ const gx=W-46,gy0=70,gy1=H-60,ay=a=>gy1-(a/1.5)*(gy1-gy0);c.fillStyle='rgba(6,16,38,.7)';c.fillRect(gx-34,gy0-34,76,gy1-gy0+56);
+ c.fillStyle='rgba(255,193,69,.3)';c.fillRect(gx-6,ay(1),12,gy1-ay(1));c.strokeStyle='#cfd8ee';c.lineWidth=1;c.strokeRect(gx-6,gy0,12,gy1-gy0);
+ c.font=FONT(11.5);c.fillStyle='#cfd8ee';c.textAlign='center';c.fillText('고도',gx+2,gy0-20);[0,0.5,1,1.5].forEach(a=>{c.textAlign='right';c.fillText(a+'km',gx-9,ay(a));});
+ c.fillStyle=CC['--em'];c.textAlign='center';c.fillText('대기',gx+24,ay(.62));c.fillText('경계층',gx+24,ay(.45));
+ c.fillStyle='#fff';c.beginPath();c.moveTo(gx+8,ay(S1.alt));c.lineTo(gx+20,ay(S1.alt)-6);c.lineTo(gx+20,ay(S1.alt)+6);c.fill();
+ c.fillStyle='rgba(6,16,38,.75)';c.fillRect(8,40,262,48);c.font=FONT(13.5);c.textAlign='left';c.fillStyle='#fff';
+ c.fillText((S1.hemi>0?'북반구 ':'남반구 ')+S1.lat+'°'+(S1.hemi>0?'N':'S')+'  ·  '+(S1.alt>1?'상층 (자유 대기)':'지표 부근 · '+(S1.custom?'사용자 마찰':KP[S1.surf].n)),16,54);
+ c.fillStyle=S1.eq?CC['--ok']:CC['--em'];c.fillText(S1.eq?'● 힘의 평형 — 등속 직선 운동':'● 힘이 평형을 찾아가는 중…',16,76);
+ if(Math.abs(f)<0.03){c.fillStyle='rgba(60,0,0,.85)';c.fillRect(W/2-215,H-76,430,36);c.fillStyle='#ffd0d0';c.textAlign='center';c.fillText('적도: 전향력 = 0 → 지균풍 성립 불가, 바람이 저기압 쪽으로 곧장 붊',W/2,H-58);}
+ drawTri(f,G);s1Dash(f,G,th);
+}
+function drawTri(f,G){const c=c1t,W=340,H=210;c.fillStyle='#0b1736';c.fillRect(0,0,W,H);
+ const FCx=f*S1.uy,FCy=-f*S1.ux,FFx=-S1.k*S1.ux,FFy=-S1.k*S1.uy;const FC=Math.hypot(FCx,FCy),FF=Math.hypot(FFx,FFy);const s=150/Math.max(G,FC,FF,1);
+ const ox=W/2,oy=H-22;const Ax=ox,Ay=oy-G*s,Bx=Ax+FCx*s,By=Ay-FCy*s,Cx=Bx+FFx*s,Cy=By-FFy*s;
+ arrow(c,ox,oy,0,-G*s,CC['--P'],'Fp',3);arrow(c,Ax,Ay,FCx*s,-FCy*s,CC['--C'],'Fc',3);if(S1.k>0.005)arrow(c,Bx,By,FFx*s,-FFy*s,CC['--F'],'Ff',3);
+ if(S1.k>0.005&&FC>0.1&&FF>0.1){const ex=-FCx/FC,ey=FCy/FC,fx=FFx/FF,fy=-FFy/FF,m=9;c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.moveTo(Bx+ex*m,By+ey*m);c.lineTo(Bx+ex*m+fx*m,By+ey*m+fy*m);c.lineTo(Bx+fx*m,By+fy*m);c.stroke();}
+ const gp=Math.hypot(Cx-ox,Cy-oy);c.font=FONT(13);c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=gp<6?CC['--ok']:CC['--em'];
+ c.fillText(gp<6?'삼각형이 닫힘 → 합력 = 0 (평형)':'삼각형이 열림 → 합력 ≠ 0 (가속 중)',10,18);
+ if(gp>=6){c.setLineDash([4,4]);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.moveTo(Cx,Cy);c.lineTo(ox,oy);c.stroke();c.setLineDash([]);}}
+let s1dT=0;
+function s1Dash(f,G,th){s1dT++;if(s1dT%6)return;const sp=Math.hypot(S1.ux,S1.uy),vg=Math.abs(f)>0.03?G/Math.abs(f):Infinity,FC=Math.abs(f)*sp,FF=S1.k*sp;
+ const thT=Math.atan2(S1.k,Math.abs(f))/D2R;const fr=2*7.292e-5*Math.sin(S1.lat*D2R)*1e4;
+ $('#s1dash').innerHTML=`<div>고도<b>${(S1.alt*1000).toFixed(0)} m</b></div><div>전향력 계수 f<b>${(S1.hemi<0&&fr>0?'-':'')+fr.toFixed(2)}×10⁻⁴ s⁻¹</b></div>
+ <div>마찰 계수 k<b>${S1.k.toFixed(2)}</b></div><div>k / f<b>${Math.abs(f)>0.03?(S1.k/Math.abs(f)).toFixed(2):'∞'}</b></div>
+ <div>지상풍 풍속 v<b class="cV">${(sp*0.25).toFixed(1)} m/s</b></div><div>지균풍 풍속 v<sub>g</sub><b>${isFinite(vg)?(vg*0.25).toFixed(1)+' m/s':'성립 안 함'}</b></div>
+ <div>측정 경각 θ<b class="em">${th.toFixed(1)}°</b></div><div>이론 경각 tan⁻¹(k/f)<b class="em">${thT.toFixed(1)}°</b></div>
+ <div>v / v<sub>g</sub><b>${isFinite(vg)?(sp/vg).toFixed(2):'-'}</b></div><div>상태<b class="${S1.eq?'ok':'em'}">${S1.eq?'평형':'변화 중'}</b></div>`;
+ const mx=Math.max(G,FC,FF)*1.1;$('#bP').style.width=(G/mx*100)+'%';$('#bC').style.width=(FC/mx*100)+'%';$('#bF').style.width=(FF/mx*100)+'%';
+ $$('#s1steps>span').forEach((e,i)=>e.classList.toggle('on',S1.phase>i));}
+s1Mis();
+
+/* ============ STAGE 2 : 지상 고·저기압 ============ */
+const cv2=$('#cv2'),c2=setupCv(cv2,760,560);const cv2s=$('#cv2s'),c2s=setupCv(cv2s,340,180);
+const K2={upper:0,sea:0.375,plain:0.81,city:1.17},N2={upper:'상층(마찰 없음)',sea:'해상',plain:'평지',city:'도심'};
+const S2={type:'low',hemi:1,surf:'plain',ps:[],run:false,t:0,obs:0,showF:true,rot:0,rad:0};
+function G2(r){return 30*Math.min(r/80,1);}
+function f2(){return 1.4*S2.hemi;}
+function s2Spawn(p,init){const a=Math.random()*Math.PI*2;let r;if(S2.type==='low')r=init?60+Math.random()*220:250+Math.random()*30;else r=init?30+Math.random()*200:28+Math.random()*25;
+ p.x=r*Math.cos(a);p.y=r*Math.sin(a);p.trail=[];p.tt=0;const f=f2(),k=K2[S2.surf],G=G2(r),sg=S2.type==='low'?-1:1,Px=sg*G*p.x/r,Py=sg*G*p.y/r;
+ if(k===0){const af=Math.abs(f);let v;if(S2.type==='low')v=(-af*r+Math.sqrt(af*af*r*r+4*G*r))/2;else{const d=af*af*r*r-4*G*r;v=(af*r-Math.sqrt(Math.max(0,d)))/2;}
+  const dir=(S2.type==='low'?1:-1)*Math.sign(f);p.ux=dir*(-p.y/r)*v;p.uy=dir*(p.x/r)*v;}
+ else{const det=k*k+f*f;p.ux=(k*Px+f*Py)/det;p.uy=(-f*Px+k*Py)/det;}}
+function s2Reset(){S2.ps=[];for(let i=0;i<22;i++){const p={};s2Spawn(p,true);S2.ps.push(p);}S2.obs=0;}
+function s2Step(dt){if(!S2.run)return;const sd=dt*2.6,n=Math.max(1,Math.ceil(sd/0.01)),h=sd/n,f=f2(),k=K2[S2.surf],sg=S2.type==='low'?-1:1;let rot=0,rad=0;
+ S2.ps.forEach(p=>{for(let i=0;i<n;i++){const r=Math.hypot(p.x,p.y)||1,G=G2(r);const ax=sg*G*p.x/r+f*p.uy-k*p.ux,ay=sg*G*p.y/r-f*p.ux-k*p.uy;p.ux+=ax*h;p.uy+=ay*h;p.x+=p.ux*h;p.y+=p.uy*h;}
+  const r=Math.hypot(p.x,p.y);rot+=p.x*p.uy-p.y*p.ux;rad+=(p.x*p.ux+p.y*p.uy)/(r||1);
+  p.tt+=sd;if(p.tt>0.12){p.tt=0;p.trail.push([p.x,p.y]);if(p.trail.length>70)p.trail.shift();}
+  if((S2.type==='low'&&r<16)||(S2.type==='high'&&r>300))s2Spawn(p,false);});
+ S2.rot=rot;S2.rad=rad/S2.ps.length;S2.t+=dt;
+ if(k>0){S2.obs+=dt;if(S2.obs>7){let ch=false;if(S2.hemi===1&&S2.type==='low'&&!L.s2.obsLow){L.s2.obsLow=1;ch=true;}if(S2.hemi===1&&S2.type==='high'&&!L.s2.obsHigh){L.s2.obsHigh=1;ch=true;}if(S2.hemi===-1&&!L.s2.obsSH){L.s2.obsSH=1;ch=true;}
+  const rv=L.review.s2pred;if(rv&&S2.hemi===1&&rv[S2.type]==='wait'){rv[S2.type]='ready';renderS2Rev();toast('🔁 다시 관측 완료! 조종 패널의 보충 도전 문제를 풀어 보세요.');}
+  if(ch){toast('✔ 관측 기록 완료! ('+(S2.hemi>0?'북반구 ':'남반구 ')+(S2.type==='low'?'지상 저기압':'지상 고기압')+')');s2Mis();}}}}
+function s2Draw(){const c=c2,W=760,H=560,cx=W/2,cy=H/2;const k=K2[S2.surf];
+ if(S2.surf==='upper'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,SKY[0]);g.addColorStop(1,SKY[1]);c.fillStyle=g;}else c.fillStyle=GROUND[S2.surf];c.fillRect(0,0,W,H);
+ for(let n=6;n>=1;n--){const r=45*n;c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  const p=S2.type==='low'?992+4*n:1032-4*n;c.font=FONT(12.5);c.fillStyle='rgba(6,16,38,.7)';c.fillRect(cx+r*0.707-4,cy-r*0.707-17,42,16);c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(p,cx+r*0.707,cy-r*0.707-9);}
+ c.font=FONT(40);c.textAlign='center';c.textBaseline='middle';c.fillStyle=S2.type==='low'?'#ff5a5a':'#3d8bff';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText(S2.type==='low'?'저':'고',cx,cy+2);c.fillText(S2.type==='low'?'저':'고',cx,cy+2);
+ S2.ps.forEach((p,i)=>{if(p.trail.length>1){c.strokeStyle=i===0?'rgba(255,230,120,.95)':'rgba(255,255,255,.55)';c.lineWidth=i===0?2.6:1.6;c.beginPath();p.trail.forEach((q,j)=>{j?c.lineTo(cx+q[0],cy-q[1]):c.moveTo(cx+q[0],cy-q[1]);});c.lineTo(cx+p.x,cy-p.y);c.stroke();}
+  const sp=Math.hypot(p.ux,p.uy)||1;arrow(c,cx+p.x-p.ux/sp*9,cy-p.y+p.uy/sp*9,p.ux/sp*16,-p.uy/sp*16,i===0?'#ffe678':'#ffffff','',2.4);
+  if(i===0){c.strokeStyle='#ffe678';c.lineWidth=2;c.beginPath();c.arc(cx+p.x,cy-p.y,8,0,7);c.stroke();}});
+ if(S2.showF&&S2.ps.length){const p=S2.ps[0],r=Math.hypot(p.x,p.y)||1,G=G2(r),sg=S2.type==='low'?-1:1,f=f2(),s=2.3,X=cx+p.x,Y=cy-p.y;
+  arrow(c,X,Y,sg*G*p.x/r*s,-sg*G*p.y/r*s,CC['--P'],'Fp',3);arrow(c,X,Y,f*p.uy*s,f*p.ux*s,CC['--C'],'Fc',3);if(k>0)arrow(c,X,Y,-k*p.ux*s,k*p.uy*s,CC['--F'],'Ff',3);arrow(c,X,Y,p.ux*1.6,-p.uy*1.6,CC['--V'],'v',3.5);}
+ c.fillStyle='rgba(6,16,38,.75)';c.fillRect(8,8,330,50);c.font=FONT(14);c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.fillText((S2.hemi>0?'북반구':'남반구')+' · '+(S2.type==='low'?'지상 저기압':'지상 고기압')+' · '+N2[S2.surf],18,24);
+ c.fillStyle=CC['--em'];c.fillText(S2.run?'관측 중… 노란 공기 덩어리를 따라가 보세요':'‘공기 덩어리 띄우기’를 눌러 관측 시작',18,46);
+ if(S2.run&&k>0){c.fillStyle='rgba(255,255,255,.85)';c.font=FONT(13);c.textAlign='center';c.fillText(S2.type==='low'?'⬆ 상승 기류':'⬇ 하강 기류',cx,cy+34);}
+ s2Side();s2Dash();}
+let s2dT=0;
+function s2Dash(){s2dT++;if(s2dT%8)return;const k=K2[S2.surf],f=Math.abs(f2());const run=S2.run;
+ const rot=!run?'-':(S2.rot>0?'반시계 방향':'시계 방향'),rad=!run?'-':(Math.abs(S2.rad)<0.6?'거의 없음 (나란히 회전)':S2.rad<0?'중심으로 수렴':'바깥으로 발산');
+ $('#s2dash').innerHTML=`<div>회전 방향<b class="em">${rot}</b></div><div>반지름 방향 흐름<b class="em2">${rad}</b></div><div>경각 θ (직선 근사)<b>${(Math.atan2(k,f)/D2R).toFixed(0)}°</b></div><div>마찰 계수 k<b>${k.toFixed(2)}</b></div>`;}
+function s2Side(){const c=c2s,W=340,H=180;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2c5b9c');g.addColorStop(1,'#8fc0ec');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle=S2.surf==='upper'?'#6b7fa8':GROUND[S2.surf];c.fillRect(0,H-26,W,26);const t=performance.now()/1000;c.font=FONT(12.5);c.textAlign='center';c.textBaseline='middle';
+ if(S2.surf==='upper'){c.fillStyle='#fff';c.fillText('상층: 바람이 등압선과 나란히 회전',W/2,H/2-12);c.fillText('→ 수렴·발산 없음 (마찰력 없음)',W/2,H/2+12);return;}
+ const o=(t*30)%40;
+ if(S2.type==='low'){arrow(c,30+o*.5,H-40,70,0,'#fff','',3);arrow(c,W-30-o*.5,H-40,-70,0,'#fff','',3);arrow(c,W/2,H-50,0,-70+Math.sin(t*3)*4,CC['--em'],'',4);
+  c.fillStyle='#eef3fb';[[-30,40],[0,32],[30,40],[-12,46],[16,46]].forEach(q=>{c.beginPath();c.arc(W/2+q[0],q[1],20,0,7);c.fill();});
+  c.strokeStyle='#7fdbff';c.lineWidth=2;for(let i=0;i<7;i++){const x=W/2-36+i*12,y=62+((t*60+i*13)%50);c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+8);c.stroke();}
+  c.fillStyle='#fff';c.fillText('지표 수렴 → 상승 → 단열 팽창 → 구름·비',W/2,H-12);}
+ else{arrow(c,W/2-20-o*.5,H-40,-70,0,'#fff','',3);arrow(c,W/2+20+o*.5,H-40,70,0,'#fff','',3);arrow(c,W/2,40,0,70,CC['--em'],'',4);
+  c.fillStyle='#ffd43b';c.beginPath();c.arc(W-46,40,18,0,7);c.fill();c.strokeStyle='#ffd43b';c.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4+t;c.beginPath();c.moveTo(W-46+Math.cos(a)*23,40+Math.sin(a)*23);c.lineTo(W-46+Math.cos(a)*31,40+Math.sin(a)*31);c.stroke();}
+  c.fillStyle='#fff';c.fillText('하강 → 단열 압축 → 맑음 · 지표 발산',W/2,H-12);}}
+$$('#s2type .btn').forEach(b=>b.onclick=()=>{S2.type=b.dataset.t;$$('#s2type .btn').forEach(x=>x.classList.toggle('on',x===b));S2.run=false;S2.ps=[];});
+$$('#s2hemi .btn').forEach(b=>b.onclick=()=>{S2.hemi=+b.dataset.h;$$('#s2hemi .btn').forEach(x=>x.classList.toggle('on',x===b));S2.run=false;S2.ps=[];});
+$$('#s2surf .btn').forEach(b=>b.onclick=()=>{S2.surf=b.dataset.s;$$('#s2surf .btn').forEach(x=>x.classList.toggle('on',x===b));if(S2.run)s2Reset();});
+$('#s2showF').onchange=e=>S2.showF=e.target.checked;
+const PRED2=['시계 반대 방향으로 불어 들어간다','시계 방향으로 불어 들어간다','시계 반대 방향으로 불어 나간다','시계 방향으로 불어 나간다'];
+$('#s2go').onclick=()=>{if(S2.hemi===1&&S2.surf!=='upper'&&L.s2.pred[S2.type]===null){const nm=S2.type==='low'?'지상 저기압':'지상 고기압';
+  modal(`<h3 class="em2" style="margin-top:0">🔮 예측하기 — 북반구 ${nm}</h3><div>마찰력이 작용하는 지표 부근, 북반구 ${nm} 주변에서 바람은 어떻게 불까요?</div>`+PRED2.map((o,i)=>`<button class="opt" onclick="s2Pred(${i})">${'①②③④'[i]} ${o}</button>`).join(''));return;}
+ s2Reset();S2.run=true;};
+function s2Pred(i){const ans=S2.type==='low'?0:3;L.s2.pred[S2.type]=(i===ans);
+ const msg=i===ans?'<span class="ok">✔ 예측 성공!</span> 실제로 그렇게 부는지 확인해 봅시다.':'<span class="bad">✖ 예측과 다를 수 있어요.</span> 바람의 회전 방향과 수렴·발산을 주의 깊게 관찰해 보세요.';
+ modal(`<div style="font-size:16px">${msg}</div><button class="btn go" style="margin-top:12px;width:100%" onclick="closeModal();s2Reset();S2.run=true;s2Mis();">관측 시작 ▶</button>`);}
+function renderS2Rev(){const rv=L.review.s2pred,box=$('#s2rev');if(!rv){box.innerHTML='';return;}let h='';
+ ['low','high'].forEach(t=>{if(!rv[t])return;const nm=t==='low'?'지상 저기압':'지상 고기압';
+  if(rv[t]==='wait')h+=`<div class="tip"><span class="em3">🔁 보충 도전(${nm})</span> : 북반구 · ${nm} · 마찰 있음으로 7초 이상 다시 관측하면 예측 문제가 열려요.</div>`;
+  else h+=`<div class="tip"><span class="em3">🔁 보충 도전(${nm})</span> : 관측한 바람 방향을 고르세요.${PRED2.map((o,i)=>`<button class="opt" onclick="s2Retry('${t}',${i})">${'①②③④'[i]} ${o}</button>`).join('')}</div>`;});
+ box.innerHTML=h;}
+function s2Retry(t,i){const rv=L.review.s2pred,ans=t==='low'?0:3;if(i===ans){L.s2.predRetry[t]=true;delete rv[t];toast('✔ 보충 도전 성공! 예측 점수가 회복되었어요.');if(!rv.low&&!rv.high){delete L.review.s2pred;backBtn();}}
+ else{rv[t]='wait';S2.obs=0;toast('✖ 아직 아니에요. 회전 방향과 수렴·발산을 다시 관측해 보세요.',3500);}renderS2Rev();}
+function s2Mis(){const m=[[L.s2.pred.low!==null,'북반구 지상 저기압 바람 방향 예측하기'],[L.s2.obsLow,'북반구 지상 저기압 관측하기 (마찰 있음, 7초 이상)'],[L.s2.pred.high!==null,'북반구 지상 고기압 바람 방향 예측하기'],[L.s2.obsHigh,'북반구 지상 고기압 관측하기 (마찰 있음, 7초 이상)'],[L.s2.obsSH,'남반구 지상 고기압 또는 저기압 관측하기']];
+ $('#s2mis').innerHTML=m.map(x=>`<li class="${x[0]?'ok':''}">${x[1]}</li>`).join('');
+ if(L.s2.obsLow){$('#tLow1').innerHTML='<span class="em">시계 반대 방향</span>';$('#tLow2').textContent='중심으로 수렴(불어 들어감)';$('#tLow3').textContent='상승 기류 → 구름·강수';}
+ if(L.s2.obsHigh){$('#tHigh1').innerHTML='<span class="em">시계 방향</span>';$('#tHigh2').textContent='바깥으로 발산(불어 나감)';$('#tHigh3').textContent='하강 기류 → 단열 압축, 맑음';}
+ const ok=m.every(x=>x[0]);$('#s2next').disabled=!ok;if(ok)unlock(3);}
+$('#s2next').onclick=()=>go(3);
+s2Mis();
+
+/* ============ STAGE 3 : 상층 vs 지상 ============ */
+const cv3=$('#cv3'),c3=setupCv(cv3,760,520);const cv3p=$('#cv3p'),c3p=setupCv(cv3p,340,250);
+const MAIN=[[0,0],[600,0],[580,22],[520,28],[470,30],[440,42],[410,22],[360,32],[322,44],[300,72],[268,94],[236,132],[196,162],[150,204],[118,262],[128,330],[98,400],[62,520],[0,520]];
+const KOR=[[322,44],[360,32],[410,22],[440,42],[452,82],[434,112],[444,152],[454,204],[460,256],[452,306],[432,344],[402,364],[372,370],[346,360],[330,334],[336,302],[320,272],[330,242],[310,212],[320,182],[300,152],[306,122],[292,96],[300,72]];
+const JPN=[[540,410],[586,382],[626,356],[666,318],[706,284],[760,262],[760,340],[716,362],[676,392],[626,420],[566,432]];
+const ang=-15*D2R,NS={x:Math.cos(ang),y:Math.sin(ang)},GS={x:-NS.y,y:NS.x};const angU=-9*D2R,NU={x:Math.cos(angU),y:Math.sin(angU)},GU={x:-NU.y,y:NU.x};
+const PTS=[{n:'A 남해안',x:398,y:378,th:22},{n:'B 내륙 산지',x:404,y:205,th:38},{n:'C 동해 해상',x:540,y:170,th:12}];
+const S3={layer:'sfc',pt:0,prot:false,arm:45,drag:false,alt:0,altTouched:false,parts:[]};
+for(let i=0;i<110;i++)S3.parts.push({x:Math.random()*760,y:Math.random()*520,l:Math.random()*3,up:i%2===0});
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
+function onLand(x,y){return inPoly(x,y,MAIN)||inPoly(x,y,KOR)||inPoly(x,y,JPN);}
+function sfcDir(th){const t=th*D2R;return{x:GS.x*Math.cos(t)+NS.x*Math.sin(t),y:GS.y*Math.cos(t)+NS.y*Math.sin(t)};}
+const DIR16=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+function windName(v){const b=(Math.atan2(-v.x,v.y)/D2R+360)%360;return DIR16[Math.round(b/22.5)%16]+'풍';}
+function poly(c,P,col){c.fillStyle=col;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();}
+function s3Draw(dt){const c=c3,W=760,H=520;c.fillStyle='#1d5f94';c.fillRect(0,0,W,H);
+ poly(c,MAIN,'#5f8f4e');poly(c,KOR,'#6fa25a');poly(c,JPN,'#5f8f4e');c.fillStyle='#6fa25a';c.beginPath();c.ellipse(368,430,18,9,0,0,7);c.fill();
+ c.font=FONT(14);c.fillStyle='rgba(220,240,255,.75)';c.textAlign='center';c.textBaseline='middle';c.fillText('황해',230,330);c.fillText('동해',560,240);c.fillText('남해',420,450);
+ const showS=S3.layer!=='up',showU=S3.layer!=='sfc';
+ S3.parts.forEach(p=>{let d,sp;if(p.up){d=GU;sp=60;}else{const th=onLand(p.x,p.y)?36:15;d=sfcDir(th);sp=55*Math.cos(th*D2R);}
+  p.x+=d.x*sp*dt;p.y+=d.y*sp*dt;p.l-=dt;if(p.l<0||p.x<-10||p.x>W+10||p.y<-10||p.y>H+10){p.x=Math.random()*W;p.y=Math.random()*H;p.l=2+Math.random()*2;}
+  if((p.up&&!showU)||(!p.up&&!showS))return;
+  c.strokeStyle=p.up?'rgba(230,180,255,.7)':'rgba(255,255,255,.75)';c.lineWidth=1.6;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-d.x*12,p.y-d.y*12);c.stroke();});
+ const ctr={x:380,y:260};
+ if(showU){c.setLineDash([9,6]);c.lineWidth=2.4;c.strokeStyle='#d9a6ff';c.font=FONT(12.5);for(let i=-5;i<=5;i++){const h=1500-30*i,d=i*62,px=ctr.x+NU.x*d,py=ctr.y+NU.y*d;c.beginPath();c.moveTo(px-GU.x*600,py-GU.y*600);c.lineTo(px+GU.x*600,py+GU.y*600);c.stroke();
+   const lx=px-GU.x*235,ly=py-GU.y*235;c.fillStyle='rgba(40,10,60,.75)';c.fillRect(lx-26,ly-9,52,18);c.fillStyle='#ecd2ff';c.textAlign='center';c.fillText(h+' m',lx,ly);}c.setLineDash([]);}
+ if(showS){c.lineWidth=2.4;c.strokeStyle='#ffffff';c.font=FONT(12.5);for(let i=-6;i<=6;i++){const p=1028-4*i,d=i*52,px=ctr.x+NS.x*d,py=ctr.y+NS.y*d;c.beginPath();c.moveTo(px-GS.x*600,py-GS.y*600);c.lineTo(px+GS.x*600,py+GS.y*600);c.stroke();
+   const lx=px+GS.x*225,ly=py+GS.y*225;c.fillStyle='rgba(6,16,38,.75)';c.fillRect(lx-20,ly-9,40,18);c.fillStyle='#fff';c.textAlign='center';c.fillText(p,lx,ly);}}
+ c.font=FONT(38);c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.textAlign='center';c.fillStyle='#3d8bff';c.strokeText('고',80,170);c.fillText('고',80,170);c.fillStyle='#ff5a5a';c.strokeText('저',690,140);c.fillText('저',690,140);
+ c.font=FONT(13);c.fillStyle='#fff';c.fillText('시베리아 고기압',80,205);c.fillText('저기압',690,175);
+ c.fillStyle='rgba(6,16,38,.78)';c.fillRect(8,H-66,270,58);c.font=FONT(13);c.textAlign='left';c.fillStyle='#fff';c.fillText('━ 지상 등압선 (hPa)',18,H-48);c.fillStyle='#d9a6ff';c.fillText('┅ 850 hPa 등고선 (m)',18,H-26);
+ c.fillStyle=CC['--em'];c.fillText(S3.layer==='sfc'?'[지상 일기도]':S3.layer==='up'?'[상층 일기도]':'[겹쳐 보기]',170,H-37);
+ PTS.forEach((p,i)=>{c.fillStyle=i===S3.pt?'#ffd166':'rgba(255,255,255,.85)';c.beginPath();c.arc(p.x,p.y,i===S3.pt?7:5,0,7);c.fill();c.font=FONT(14);c.textAlign='left';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(p.n,p.x+10,p.y-12);c.fillStyle=i===S3.pt?'#ffd166':'#fff';c.fillText(p.n,p.x+10,p.y-12);});
+ const P=PTS[S3.pt];
+ if(S3.prot&&showS)drawProt(c,P);
+ if(showU)arrow(c,P.x,P.y,GU.x*95,GU.y*95,'#e3b8ff','상층풍',4);
+ if(showS){const d=sfcDir(P.th),l=95*Math.cos(P.th*D2R);arrow(c,P.x,P.y,d.x*l,d.y*l,'#ffffff','지상풍',4);}
+ if(S3.altTouched&&S3.alt>0){const th=P.th*Math.max(0,1-S3.alt/1000),d=sfcDir(th),l=95*Math.cos(th*D2R);arrow(c,P.x,P.y,d.x*l,d.y*l,'#7fdbff','z='+S3.alt+'m',3);}
+ s3Info();}
+function drawProt(c,P){const R=118;c.save();c.translate(P.x,P.y);const dir=a=>({x:GS.x*Math.cos(a*D2R)+NS.x*Math.sin(a*D2R),y:GS.y*Math.cos(a*D2R)+NS.y*Math.sin(a*D2R)});
+ c.fillStyle='rgba(255,255,255,.16)';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,0);for(let a=0;a<=180;a+=3){const d=dir(a);c.lineTo(d.x*R,d.y*R);}c.closePath();c.fill();c.stroke();
+ c.font=FONT(11);c.textAlign='center';c.textBaseline='middle';
+ for(let a=0;a<=180;a+=5){const d=dir(a),l=a%30===0?14:a%10===0?9:5;c.beginPath();c.moveTo(d.x*R,d.y*R);c.lineTo(d.x*(R-l),d.y*(R-l));c.stroke();if(a%30===0){c.fillStyle='#fff';c.fillText(a,d.x*(R-24),d.y*(R-24));}}
+ const b0=dir(0),b1=dir(180);c.strokeStyle='#ffd166';c.lineWidth=2;c.beginPath();c.moveTo(b1.x*R,b1.y*R);c.lineTo(b0.x*R,b0.y*R);c.stroke();
+ const d=dir(S3.arm);c.strokeStyle='#ff4d4d';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(d.x*(R+12),d.y*(R+12));c.stroke();c.fillStyle='#ff4d4d';c.beginPath();c.arc(d.x*(R+12),d.y*(R+12),9,0,7);c.fill();
+ c.strokeStyle='#ff4d4d';c.lineWidth=1.5;c.beginPath();for(let a=0;a<=S3.arm;a+=2){const q=dir(a);a?c.lineTo(q.x*34,q.y*34):c.moveTo(q.x*34,q.y*34);}c.stroke();c.restore();}
+let s3iT=0;
+function s3Info(){s3iT++;if(s3iT%6)return;const P=PTS[S3.pt];$('#s3read').textContent=S3.prot?S3.arm.toFixed(0)+'°':'-';
+ $('#s3dir').textContent=S3.layer==='up'?'상층: '+windName(GU):S3.layer==='both'?'상층 '+windName(GU)+' / 지상 '+windName(sfcDir(P.th)):'지상: '+windName(sfcDir(P.th));
+ const th=P.th*Math.max(0,1-S3.alt/1000),v=12*Math.cos(th*D2R);
+ $('#s3altDash').innerHTML=`<div>등압선과 이루는 각<b class="em">${S3.alt>=1000?'0° (나란함)':(L.s3.meas[S3.pt]!==undefined?th.toFixed(0)+'°':'측정 후 공개')}</b></div><div>풍속 (지균풍 12 m/s 기준)<b class="em2">${v.toFixed(1)} m/s</b></div><div>바람 종류<b>${S3.alt>=1000?'지균풍 (자유 대기)':'지상풍 (대기 경계층)'}</b></div><div>풍향<b>${windName(sfcDir(th))}</b></div>`;
+ drawProfile(P);}
+function drawProfile(P){const c=c3p,W=340,H=250;c.fillStyle='#0b1736';c.fillRect(0,0,W,H);const zs=[1500,1000,800,600,400,200,0];
+ let best=0;zs.forEach((z,i)=>{if(Math.abs(z-S3.alt)<Math.abs(zs[best]-S3.alt))best=i;});
+ c.font=FONT(12);c.fillStyle='#9fb2db';c.textAlign='left';c.textBaseline='middle';c.fillText('높이별 바람 (→ : 등압선 방향, 위쪽 : 저기압 쪽)',8,14);
+ zs.forEach((z,i)=>{const y=40+i*30,th=P.th*Math.max(0,1-z/1000),l=110*Math.cos(th*D2R),on=i===best;
+  c.fillStyle=on?'#ffd166':'#cfd8ee';c.textAlign='right';c.fillText(z+' m',62,y);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;c.beginPath();c.moveTo(80,y);c.lineTo(320,y);c.stroke();
+  arrow(c,90,y,l*Math.cos(th*D2R),-l*Math.sin(th*D2R),on?'#ffd166':(z>=1000?'#e3b8ff':'#ffffff'),'',on?3.5:2.2);
+  if(z>=1000){c.fillStyle='#e3b8ff';c.textAlign='left';c.fillText('지균풍',250,y-9);}});}
+$$('#s3layer .btn').forEach(b=>b.onclick=()=>{S3.layer=b.dataset.l;$$('#s3layer .btn').forEach(x=>x.classList.toggle('on',x===b));if(S3.layer==='both'&&!L.s3.overlay){L.s3.overlay=true;toast('✔ 상층·지상 일기도 겹쳐 보기 완료');s3Mis();}});
+function renderS3Rev(){const rv=L.review.s3,box=$('#s3fb');if(!rv)return;box.style.display='block';box.innerHTML='<span class="em3">🔁 보충 측정</span> : '+Object.keys(rv).map(k=>PTS[k].n).join(', ')+' 지점의 경각을 각도기로 다시 정확히 측정하세요.';}
+$$('#s3pt .btn').forEach(b=>b.onclick=()=>{S3.pt=+b.dataset.p;$$('#s3pt .btn').forEach(x=>x.classList.toggle('on',x===b));$('#s3fb').style.display='none';});
+$('#s3prot').onclick=()=>{S3.prot=!S3.prot;$('#s3prot').classList.toggle('on',S3.prot);$('#s3prot').textContent=S3.prot?'📐 각도기 끄기':'📐 각도기 켜기';if(S3.prot&&S3.layer==='up')toast('지상풍을 측정하려면 지상 일기도나 겹쳐 보기를 선택하세요.');};
+function protFromPt(e){const p=cvPt(cv3,e),P=PTS[S3.pt],wx=p.x-P.x,wy=p.y-P.y;const a=Math.atan2(wx*NS.x+wy*NS.y,wx*GS.x+wy*GS.y)/D2R;S3.arm=clamp(a,0,180);}
+cv3.addEventListener('pointerdown',e=>{const p=cvPt(cv3,e);if(S3.prot&&S3.layer!=='up'){const P=PTS[S3.pt];if(Math.hypot(p.x-P.x,p.y-P.y)<170){S3.drag=true;try{cv3.setPointerCapture(e.pointerId);}catch(_){}protFromPt(e);return;}}
+ PTS.forEach((q,i)=>{if(Math.hypot(p.x-q.x,p.y-q.y)<24){$$('#s3pt .btn')[i].click();}});});
+cv3.addEventListener('pointermove',e=>{if(S3.drag)protFromPt(e);});
+cv3.addEventListener('pointerup',()=>S3.drag=false);cv3.addEventListener('pointercancel',()=>S3.drag=false);
+$('#s3rec').onclick=()=>{const fb=$('#s3fb');fb.style.display='block';if(!S3.prot){fb.innerHTML='<span class="bad">먼저 각도기를 켜고 측정 팔을 지상풍 화살표에 맞추세요.</span>';return;}
+ if(S3.layer==='up'){fb.innerHTML='<span class="bad">상층 일기도에는 지상풍이 표시되지 않아요. 지상 일기도 또는 겹쳐 보기를 선택하세요.</span>';return;}
+ const P=PTS[S3.pt],r=Math.round(S3.arm),err=Math.abs(r-P.th);L.s3.tries++;const pi=S3.pt;L.s3.att[pi]=(L.s3.att[pi]||0)+1;if(err<=4&&L.s3.att[pi]===1)L.s3.first[pi]=true;
+ if(err<=4&&L.review.s3&&L.review.s3[pi]&&!L.s3.first[pi]){L.s3.retry[pi]=true;delete L.review.s3[pi];toast('✔ 보충 측정 성공! 측정 점수가 회복되었어요.');if(!Object.keys(L.review.s3).length){delete L.review.s3;backBtn();}}
+ if(err<=4){L.s3.meas[S3.pt]=r;fb.innerHTML=`<span class="ok">✔ 정확해요!</span> ${P.n}의 실제 경각은 <span class="em">${P.th}°</span>예요. ${P.th>=30?'거친 내륙 산지라 마찰이 커서 경각이 크고 풍속이 느려요.':P.th<=15?'매끄러운 해상이라 마찰이 작아 경각이 작고 풍속이 빨라요.':'해안 지역이라 중간 정도의 경각이에요.'}`;}
+ else fb.innerHTML=`<span class="bad">측정값 ${r}°는 실제와 차이가 있어요.</span> 기준선(노란 선, 0°)이 등압선과 나란한지 확인하고, 빨간 팔을 <span class="em">흰색 지상풍 화살표</span>에 정확히 겹쳐 보세요. ${r<P.th?'(조금 더 저기압 쪽으로)':'(조금 덜 저기압 쪽으로)'}`;
+ $('#s3log').insertAdjacentHTML('beforeend',`<tr><td>${P.n}</td><td>${r}°</td><td>${err<=4?P.th+'°':'?'}</td><td class="${err<=4?'ok':'bad'}">${err<=4?'정확':'재측정'}</td></tr>`);s3Mis();};
+$('#s3alt').oninput=e=>{S3.alt=+e.target.value;S3.altTouched=true;$('#s3altV').textContent=S3.alt+' m';let ch=false;if(S3.alt>=1000&&!L.s3.altHigh){L.s3.altHigh=true;ch=true;}if(S3.alt<=100&&L.s3.altHigh&&!L.s3.altLow){L.s3.altLow=true;ch=true;}if(ch)s3Mis();};
+function s3Mis(){const n=Object.keys(L.s3.meas).length;const m=[[L.s3.overlay,'상층(850 hPa)과 지상 일기도 겹쳐 보기'],[n>=3,`각도기로 세 지점(해안·산지·해상) 경각 정확히 측정하기 (${n}/3)`],[L.s3.altHigh&&L.s3.altLow,'고도를 1000 m 이상으로 올렸다가 지표(100 m 이하)로 내려 보기']];
+ $('#s3mis').innerHTML=m.map(x=>`<li class="${x[0]?'ok':''}">${x[1]}</li>`).join('');const ok=m.every(x=>x[0]);$('#s3next').disabled=!ok;if(ok)unlock(4);}
+$('#s3next').onclick=()=>go(4);s3Mis();
+
+/* ============ STAGE 4 : QUIZ ============ */
+const QZ=[
+ {q:'북반구 지상에서 등압선이 직선일 때, 지상풍에 작용하는 세 힘의 관계로 옳은 것은?',o:[
+  ['기압 경도력과 전향력만 평형을 이룬다.','이것은 마찰력이 없는 상층의 지균풍이에요. 지표 부근에서는 마찰력이 함께 작용해요.'],
+  ['전향력과 마찰력의 합력이 기압 경도력과 크기가 같고 방향이 반대이다.',''],
+  ['마찰력과 기압 경도력의 합력이 0이고, 전향력은 작용하지 않는다.','바람이 부는 한 전향력은 항상 작용해요(적도 제외). 세 힘의 합이 0이어야 해요.'],
+  ['세 힘 중 전향력의 크기가 가장 크다.','전향력과 마찰력의 합력이 기압 경도력과 같으므로, 전향력은 기압 경도력보다 작아요.']],a:1,ex:'F<sub>P</sub> + F<sub>C</sub> + F<sub>f</sub> = 0 이므로 전향력과 마찰력의 합력이 기압 경도력과 크기가 같고 방향이 반대예요.'},
+ {q:'위도와 기압 경도력이 일정할 때, 지표면의 마찰력이 커지면 나타나는 변화로 옳은 것은?',o:[
+  ['지상풍의 풍속이 빨라진다.','마찰력은 바람의 반대 방향으로 작용해 풍속을 줄여요.'],
+  ['전향력의 크기가 커진다.','전향력(fv)은 풍속에 비례해요. 풍속이 줄면 전향력도 작아져요.'],
+  ['지상풍과 등압선이 이루는 경각이 커진다.',''],
+  ['바람이 등압선과 점점 나란해진다.','나란해지는 것은 마찰이 작아질 때(고도가 높아질 때)예요.']],a:2,ex:'tan θ = k/f 이므로 마찰 계수 k가 클수록 경각 θ가 커지고, 풍속과 전향력은 작아져요.'},
+ {q:'북반구 지표 부근의 고기압 주변에서 부는 바람에 대한 설명으로 옳은 것은?',o:[
+  ['시계 방향으로 불어 나간다.',''],
+  ['시계 반대 방향으로 불어 나간다.','시계 반대 방향 회전은 북반구 저기압의 특징이에요. 단계 2에서 회전 방향을 다시 관찰해 보세요.'],
+  ['시계 방향으로 불어 들어간다.','고기압에서는 기압 경도력이 바깥쪽을 향하므로 바람이 불어 나가요(발산).'],
+  ['시계 반대 방향으로 불어 들어간다.','이것은 북반구 지상 저기압의 바람이에요.']],a:0,ex:'북반구 지상 고기압에서는 바람이 시계 방향으로 회전하며 등압선을 가로질러 바깥으로 불어 나가요(발산).'},
+ {q:'같은 위도, 같은 기압 배치에서 해상과 도심(거친 육지)의 지상풍을 비교한 것으로 옳은 것은?',o:[
+  ['해상이 도심보다 경각이 크다.','해상은 표면이 매끄러워 마찰이 작으므로 경각이 작아요.'],
+  ['해상이 도심보다 경각이 작고 풍속이 빠르다.',''],
+  ['두 곳의 풍속은 같고 경각만 다르다.','마찰력이 다르면 풍속도 달라져요: v = F<sub>P</sub>/√(k²+f²)'],
+  ['도심이 해상보다 풍속이 빠르다.','도심은 마찰이 커서 풍속이 크게 감소해요.']],a:1,ex:'해상은 마찰 계수가 작아 경각이 작고(약 10~20°) 풍속이 빠르며, 도심·산악은 경각이 크고(약 35~45°) 풍속이 느려요.'},
+ {q:'마찰 계수가 같을 때, 위도가 낮아지면 지상풍의 경각은 어떻게 변할까? (tan θ = k / f)',o:[
+  ['커진다.',''],['작아진다.','위도가 낮아지면 f가 작아져 k/f가 커져요.'],['변하지 않는다.','경각은 k와 f의 비율로 결정되므로 f가 변하면 경각도 변해요.'],['항상 0°가 된다.','0°는 마찰이 없을 때(지균풍)예요.']],a:0,ex:'위도가 낮을수록 전향력 계수 f가 작아지므로 tan θ = k/f가 커져 경각이 커져요.'},
+ {q:'북반구 지상풍에 작용하는 마찰력의 방향으로 옳은 것은?',o:[
+  ['바람이 부는 방향의 오른쪽 직각 방향','이것은 북반구 전향력의 방향이에요.'],['고기압에서 저기압 쪽으로 등압선에 수직인 방향','이것은 기압 경도력의 방향이에요.'],['바람이 부는 방향과 반대 방향',''],['바람이 부는 방향의 왼쪽 직각 방향','왼쪽 직각은 남반구 전향력의 방향이에요.']],a:2,ex:'마찰력은 항상 바람의 정반대 방향으로 작용하고, 풍속에 비례해요(F<sub>f</sub> = kv).'}];
+const ES=[
+ {q:'지표 부근(약 1 km 이하)에서 부는 지상풍이 상층의 지균풍과 달리 등압선을 비스듬히 가로질러 부는 까닭을 <span class="em">마찰력</span>과 <span class="em">전향력</span>이라는 낱말을 넣어 설명하시오.',
+  check:t=>{const fr=/마찰/.test(t),spd=/(풍속|속력|속도|바람).{0,12}(감소|줄|느려|약해|작아)|(감소|줄어|느려)/.test(t),cor=/전향력.{0,14}(감소|줄|작아|약해)|(감소|줄어|작아).{0,6}전향력/.test(t),dir=/(기압\s*경도력|저기압).{0,10}(쪽|방향)|가로질/.test(t);
+   const miss=[];if(!fr)miss.push('지표면의 <span class="em">마찰력</span>이 작용한다는 내용');if(!spd)miss.push('마찰력 때문에 <span class="em">풍속이 감소</span>한다는 내용');if(!cor)miss.push('풍속이 줄어 <span class="em">전향력이 작아진다</span>는 내용');
+   return{ok:fr&&cor&&(spd||dir),miss};},
+  model:'지표 부근에서는 마찰력이 바람의 반대 방향으로 작용하여 풍속이 감소하고, 풍속에 비례하는 전향력도 작아진다. 그 결과 전향력과 마찰력의 합력이 기압 경도력과 평형을 이루므로 바람이 저기압 쪽(기압 경도력 쪽)으로 휘어 등압선을 비스듬히 가로질러 분다.'},
+ {q:'북반구 지상 저기압의 중심 부근에서 흐리거나 비가 오는 까닭을 <span class="em">바람이 부는 방향</span>과 <span class="em">공기의 연직 운동</span>을 이용하여 설명하시오.',
+  check:t=>{const cv=/(수렴|모여|모이|불어\s*들어|들어가|들어온)/.test(t),up=/상승/.test(t),cl=/(구름|단열\s*팽창|응결|강수|비가|비\s|흐)/.test(t);const miss=[];
+   if(!cv)miss.push('바람이 중심으로 <span class="em">불어 들어가 수렴</span>한다는 내용');if(!up)miss.push('중심에서 <span class="em">상승 기류</span>가 생긴다는 내용');if(!cl)miss.push('상승한 공기가 <span class="em">단열 팽창하여 구름</span>이 생긴다는 내용');
+   return{ok:cv&&up&&cl,miss};},
+  model:'북반구 지상 저기압에서는 바람이 시계 반대 방향으로 회전하며 중심으로 불어 들어가 수렴한다. 수렴한 공기는 중심에서 상승 기류를 이루고, 상승하는 공기가 단열 팽창하여 냉각되면서 구름이 생겨 흐리거나 비가 온다.'}];
+function renderQuiz(){$('#quizBox').innerHTML=QZ.map((z,i)=>`<div class="qcard"><div class="q"><span class="n">Q${i+1}.</span> ${z.q}</div>${z.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${'①②③④'[j]} ${o[0]}</button>`).join('')}<div class="fb" id="qfb${i}"></div></div>`).join('');
+ $$('#quizBox .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,z=QZ[i];
+  if(L.quiz[i]&&L.quiz[i].rv){const fb=$('#qfb'+i);L.quiz[i].rv=false;b.classList.add(j===z.a?'right':'wrong');
+   if(j===z.a){L.quiz[i].retry=true;fb.innerHTML='<span class="ok">✔ 보충 도전 성공! 점수가 일부 회복되었어요.</span> '+z.ex;if(QZ.every((q,k)=>!L.quiz[k]||L.quiz[k].first||L.quiz[k].retry))backBtn();}
+   else fb.innerHTML=`<span class="bad">✖ 아직 아니에요.</span> ${z.o[j][1]} <button class="btn" onclick="quizRetry(${i})">🔁 다시 풀기</button>`;return;}
+  if(L.quiz[i]&&L.quiz[i].done)return;if(!L.quiz[i])L.quiz[i]={first:j===z.a,tries:0,done:false};L.quiz[i].tries++;
+  const fb=$('#qfb'+i);fb.style.display='block';if(j===z.a){b.classList.add('right');L.quiz[i].done=true;fb.innerHTML='<span class="ok">✔ 정답!</span> '+z.ex;}else{b.classList.add('wrong');fb.innerHTML='<span class="bad">✖ 다시 생각해 보세요.</span> '+z.o[j][1];}checkS4();});
+ $('#essayBox').innerHTML=ES.map((e,i)=>`<div class="qcard"><div class="q"><span class="n">서술 ${i+1}.</span> ${e.q}</div><textarea id="es${i}" placeholder="여기에 답을 써 보세요."></textarea><div class="row"><button class="btn go" data-e="${i}">제출하기</button></div><div class="fb" id="efb${i}"></div></div>`).join('');
+ $$('#essayBox [data-e]').forEach(b=>b.onclick=()=>{const i=+b.dataset.e,t=$('#es'+i).value.trim(),fb=$('#efb'+i);fb.style.display='block';if(t.length<10){fb.innerHTML='<span class="bad">조금 더 자세히 문장으로 써 주세요.</span>';return;}
+  const E=L.essay[i]||(L.essay[i]={tries:0,ok:false,text:''});if(E.ok)return;E.tries++;E.text=t;const r=ES[i].check(t);
+  if(r.ok){E.ok=true;E.firstOk=E.tries===1;fb.innerHTML=`<span class="ok">✔ 훌륭해요! 핵심 내용을 모두 담았어요.</span><div class="tip"><span class="em2">모범 답안</span> : ${ES[i].model}</div>`;$('#es'+i).readOnly=true;}
+  else{fb.innerHTML=`<span class="bad">✖ 아쉬워요. 다음 내용을 보완해 보세요.</span><br>· ${r.miss.join('<br>· ')}${E.tries>=3?'<br><span class="sub">(3회 이상 시도했으므로 다음 단계로 넘어갈 수 있어요. 모범 답안은 정답일 때만 공개돼요.)</span>':''}`;}checkS4();});}
+function quizRetry(i){const q=L.quiz[i];if(!q||q.first||q.retry)return;q.rv=true;$$(`#quizBox .opt[data-q="${i}"]`).forEach(x=>x.classList.remove('right','wrong'));const fb=$('#qfb'+i);fb.style.display='block';fb.innerHTML='<span class="em3">🔁 보충 도전</span> : 처음 고르는 답이 정답이면 점수가 일부 회복돼요.';}
+function checkS4(){const q=QZ.every((z,i)=>L.quiz[i]&&L.quiz[i].done),e=ES.every((z,i)=>L.essay[i]&&(L.essay[i].ok||L.essay[i].tries>=3));$('#s4next').disabled=!(q&&e);}
+$('#s4next').onclick=()=>{unlock(5);go(5);};
+renderQuiz();
+
+/* ============ STAGE 5 : RESULT ============ */
+function calc(){
+ const m1=(L.s1.pred!==null?2:0)+(L.s1.m1?4:0)+L.s1.presets.size*2+((L.s1.latLow&&L.s1.latHigh)?2:0)+(L.s1.sh?1:0);   // 15
+ const p1=L.s1.predFirst?5:L.s1.predRetry?2.5:0;                                                                    // 5
+ const m2=(L.s2.obsLow?3:0)+(L.s2.obsHigh?3:0)+(L.s2.obsSH?2:0)+(L.s2.pred.low!==null?1:0)+(L.s2.pred.high!==null?1:0); // 10
+ const p2=['low','high'].reduce((a,t)=>a+(L.s2.pred[t]?5:L.s2.predRetry[t]?2.5:0),0);                               // 10
+ const nM=Object.keys(L.s3.meas).length;const m3=(L.s3.overlay?3:0)+nM*1+((L.s3.altHigh&&L.s3.altLow)?4:0);          // 10
+ const p3=[0,1,2].reduce((a,k)=>a+(L.s3.first[k]?5:L.s3.retry[k]?2.5:0),0);                                          // 15
+ const qF=QZ.filter((z,i)=>L.quiz[i]&&L.quiz[i].first).length,qR=QZ.filter((z,i)=>L.quiz[i]&&!L.quiz[i].first&&L.quiz[i].retry).length;
+ const s4=qF*2.5+qR*1.25;                                                                                            // 15
+ const s5=ES.reduce((a,z,i)=>a+(L.essay[i]&&L.essay[i].ok?(L.essay[i].firstOk?10:6):0),0);                            // 20
+ const s1=m1+p1,s2=m2+p2,s3=m3+p3;const tot=Math.round(s1+s2+s3+s4+s5);const g=tot>=90?'A':tot>=80?'B':tot>=70?'C':tot>=60?'D':'F';
+ return{s1,s2,s3,s4,s5,tot,g,qF,qR,nM};}
+function feedback(r){const P=[];const nm=L.name||'대원';
+ let a=`${nm} 대원은 단계 1에서 `;a+=L.s1.predFirst?'마찰력이 작용하면 바람이 저기압 쪽으로 휘어질 것이라고 정확히 예측했고, ':L.s1.predRetry?'처음 예측은 빗나갔지만 다시 관찰한 뒤 예측을 바로잡았고, ':'처음 예측과 실제 결과가 달랐고, ';
+ a+=L.s1.m1?'마찰력 발생 → 풍속 감소 → 전향력 감소 → 저기압 쪽 편향 → 새로운 평형으로 이어지는 과정을 끝까지 관찰했습니다. ':'';
+ a+=L.s1.presets.size===3?'해상·평지·도심 세 지표면을 모두 비교하여 지표면이 거칠수록 경각이 커지고 풍속이 느려진다는 관계를 확인했습니다. ':`지표면 프리셋은 ${L.s1.presets.size}가지만 비교하여 거칠기와 경각의 관계를 확인하는 근거가 아직 부족합니다. `;
+ a+=(L.s1.latLow&&L.s1.latHigh)?'또한 위도를 바꾸어 tan θ = k/f 관계로 저위도일수록 경각이 커짐을 탐구했습니다.':'위도에 따른 경각 변화(tan θ = k/f)는 충분히 탐구하지 않았습니다.';
+ a+=L.s1.sh?' 남반구에서는 바람이 등압선을 가로지르는 방향은 같지만 바람이 부는 방향이 반대가 됨도 확인했습니다.':'';P.push(a);
+ let b='단계 2에서는 ';b+=(L.s2.obsLow&&L.s2.obsHigh)?'북반구 지상 저기압의 시계 반대 방향 수렴과 지상 고기압의 시계 방향 발산을 직접 관측하고, 이것이 상승·하강 기류와 날씨로 이어지는 과정을 연결했습니다. ':'지상 고·저기압의 관측이 일부 빠져 있습니다. ';
+ b+=L.s2.obsSH?'남반구에서 회전 방향이 반대로 바뀌는 것까지 확인한 점이 돋보입니다.':'남반구에서 회전 방향이 어떻게 바뀌는지는 확인하지 않았습니다.';
+ b+=(L.s2.pred.low&&L.s2.pred.high)?' 두 기압 배치의 바람 방향을 모두 정확히 예측했습니다.':(L.s2.pred.low||L.s2.pred.high)?' 바람 방향 예측은 한 가지만 맞혔습니다.':' 바람 방향 예측은 관측을 통해 수정해 나갔습니다.';P.push(b);
+ let c='단계 3에서는 ';c+=L.s3.overlay?'상층(850 hPa) 일기도와 지상 일기도를 겹쳐 보며 상층 바람은 등고선에 나란하고 지상 바람은 저기압 쪽으로 비스듬히 분다는 차이를 비교했고, ':'';
+ const f3=[0,1,2].filter(k=>L.s3.first[k]).length;c+=`각도기로 ${r.nM}개 지점의 경각을 측정했으며 그중 ${f3}곳은 첫 측정에서 정확했습니다${r.nM>=3?'(해상 < 해안 < 산지 순으로 경각이 커짐을 확인).':'.'} `;c+=(L.s3.altHigh&&L.s3.altLow)?'고도를 바꾸며 약 1 km 위에서는 마찰의 영향이 사라져 지균풍이 됨을 확인했습니다.':'고도에 따른 바람의 변화는 충분히 살펴보지 않았습니다.';P.push(c);
+ let d=`학습 점검 퀴즈에서는 6문항 중 ${r.qF}문항을 첫 시도에 맞혔${r.qR?`고, 보충 도전으로 ${r.qR}문항을 더 바로잡았`:''}고, `;const e0=L.essay[0],e1=L.essay[1];
+ d+=(e0&&e0.ok&&e1&&e1.ok)?'서술형 두 문항 모두 핵심 개념(마찰력에 의한 풍속·전향력 감소, 수렴·상승·구름 생성)을 정확하게 서술했습니다.':'서술형 문항에서는 '+[!(e0&&e0.ok)?'지상풍이 등압선을 가로지르는 까닭':'',!(e1&&e1.ok)?'저기압 중심의 날씨 원인':''].filter(x=>x).join(', ')+'에 대한 핵심 내용을 보완할 필요가 있습니다.';P.push(d);return P;}
+function recoms(){const R=[];
+ if(!L.s1.predFirst&&!L.s1.predRetry)R.push([1,'s1pred','단계 1 · 마찰력 적용 과정을 다시 관찰하고 예측 문제 재도전',2.5]);
+ ['low','high'].forEach(t=>{if(!L.s2.pred[t]&&!L.s2.predRetry[t])R.push([2,'s2'+t,'단계 2 · 북반구 '+(t==='low'?'지상 저기압':'지상 고기압')+'을 다시 관측하고 바람 방향 재도전',2.5]);});
+ const bad3=[0,1,2].filter(k=>!L.s3.first[k]&&!L.s3.retry[k]);if(bad3.length)R.push([3,'s3','단계 3 · '+bad3.map(k=>PTS[k].n).join(', ')+' 경각 다시 측정하기',2.5*bad3.length]);
+ const bq=QZ.map((z,i)=>i).filter(i=>L.quiz[i]&&!L.quiz[i].first&&!L.quiz[i].retry);if(bq.length)R.push([4,'quiz','단계 4 · 처음에 틀린 퀴즈 '+bq.map(i=>'Q'+(i+1)).join(', ')+' 다시 풀기',1.25*bq.length]);
+ const be=ES.map((e,i)=>i).filter(i=>!(L.essay[i]&&L.essay[i].ok));if(be.length)R.push([4,'essay','단계 4 · 서술 '+be.map(i=>i+1).join(', ')+'번 답안 보완하여 다시 제출하기',6*be.length]);
+ return R;}
+function startReview(key){const stage={s1pred:1,s2low:2,s2high:2,s3:3,quiz:4,essay:4}[key];
+ if(key==='s1pred'){L.review.s1pred={obs:false};go(1);renderS1Pred(false);const fb=$('#s1predFb');fb.style.display='block';fb.innerHTML='<span class="em3">🔁 보충 도전</span> : ‘마찰력 적용’을 눌러 ④ 평형까지 다시 관찰한 뒤 예측 문제를 다시 고르세요. (이미 지표면이라면 ‘상층으로 복귀’ 후 다시 적용)';}
+ else if(key==='s2low'||key==='s2high'){const t=key.slice(2);L.review.s2pred=L.review.s2pred||{};L.review.s2pred[t]='wait';go(2);renderS2Rev();}
+ else if(key==='s3'){L.review.s3={};[0,1,2].forEach(k=>{if(!L.s3.first[k]&&!L.s3.retry[k])L.review.s3[k]=1;});go(3);renderS3Rev();}
+ else if(key==='quiz'){go(4);QZ.forEach((z,i)=>{if(L.quiz[i]&&!L.quiz[i].first&&!L.quiz[i].retry)quizRetry(i);});}
+ else if(key==='essay'){go(4);const i=ES.findIndex((e,k)=>!(L.essay[k]&&L.essay[k].ok));if(i>=0)setTimeout(()=>$('#es'+i).scrollIntoView({behavior:'smooth',block:'center'}),300);}
+ backBtn();}
+function backBtn(){let b=$('#backRes');if(!b){b=document.createElement('button');b.id='backRes';b.className='btn big';b.style.cssText='position:fixed;right:18px;bottom:18px;width:auto;z-index:150;box-shadow:0 6px 20px rgba(0,0,0,.45)';b.textContent='🏆 미션 결과로 돌아가기';b.onclick=()=>go(5);document.body.appendChild(b);}
+ b.style.display=(unlocked[5]&&cur!==5)?'block':'none';}
+function renderResult(){const r=calc(),fb=feedback(r),R=recoms();const gc={A:'#5ee08a',B:'#7fdbff',C:'#ffd166',D:'#ffa94d',F:'#ff7b7b'}[r.g];
+ const bar=(n,v,m)=>`<div class="stat"><span>${n}</span><div class="bar"><i style="width:${v/m*100}%;background:linear-gradient(90deg,#4dabf7,#5ee08a)"></i></div><span class="em">${v}/${m}</span></div>`;
+ const next={A:null,B:'A',C:'B',D:'C',F:'D'}[r.g],need={A:90,B:80,C:70,D:60}[next];
+ $('#resultBox').innerHTML=`<div class="card" style="text-align:center"><div class="complete">★ MISSION COMPLETE ★</div><div class="sub">${escapeHtml(L.num)} ${escapeHtml(L.name)} 대원 · 바람길 탐사대 : 지상풍의 비밀</div>
+  <div style="display:flex;justify-content:center;gap:30px;align-items:center;margin-top:12px;flex-wrap:wrap"><div><div class="sub">최종 등급</div><div class="grade" style="color:${gc}">${r.g}</div></div><div style="font-size:40px" class="em">${r.tot}<span class="sub" style="font-size:18px"> / 100점</span></div></div></div>
+  <div class="card"><h3>단계별 수행 점수</h3>${bar('1 직선 등압선',r.s1,20)}${bar('2 지상 고·저기압',r.s2,20)}${bar('3 상층 vs 지상',r.s3,25)}${bar('4 퀴즈',r.s4,15)}${bar('4 서술형',r.s5,20)}
+  <div class="sub" style="font-size:12.5px;margin-top:6px">미션 완수 점수 + <span class="em">첫 시도 정확도</span>(예측·경각 측정·퀴즈·서술형)로 매겨져요. 처음에 놓친 항목은 보충 탐구로 다시 하면 절반을 회복할 수 있어요(서술형은 6/10점).<br>A 90점 이상 · B 80점 이상 · C 70점 이상 · D 60점 이상 · F 60점 미만</div></div>
+  <div class="card"><h3>수행 과정 피드백</h3>${fb.map(p=>`<p style="margin:6px 0">${escapeHtml(p)}</p>`).join('')}</div>
+  <div class="card"><h3>내가 작성한 서술형 답안</h3>${ES.map((e,i)=>`<div class="qcard"><div class="q"><span class="n">서술 ${i+1}.</span> ${e.q}</div><div>${L.essay[i]?escapeHtml(L.essay[i].text):'(미작성)'}</div><div class="sub" style="margin-top:4px">${L.essay[i]&&L.essay[i].ok?'<span class="ok">✔ 핵심 개념 서술 완료</span>':'<span class="bad">보완 필요</span>'}</div></div>`).join('')}</div>
+  ${next?`<div class="card"><h3>⬆ ${next} 등급으로 올리려면? <span class="sub" style="font-size:14px">(${need}점 이상 필요, 현재 ${r.tot}점)</span></h3>${R.length?R.map(x=>`<div class="recom"><span>${x[2]} <span class="em">(최대 +${x[3]}점)</span></span><button class="btn go" onclick="startReview('${x[1]}')">보충 탐구 하러 가기 ▶</button></div>`).join(''):'<div class="sub">보충할 수 있는 활동을 모두 마쳤어요. 남은 차이는 첫 시도 정확도에서 생긴 것이라 더 올릴 수 없어요.</div>'}<div class="tip">부족한 활동만 다시 수행하고 이 탭으로 돌아오면 점수와 등급이 자동으로 다시 계산돼요.</div></div>`:'<div class="card"><h3 class="ok">🏅 최고 등급 달성!</h3>모든 탐구를 훌륭하게 수행했어요.</div>'}
+  <div class="card"><div class="row"><button class="btn big" style="flex:1" onclick="saveImage()">🖼️ 결과 이미지 저장하기</button><button class="btn big" style="flex:1;background:linear-gradient(135deg,#4dabf7,#3b5bdb)" onclick="savePDF()">📄 PDF로 저장 (인쇄)</button></div></div>`;}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---- 결과 이미지 ---- */
+function wrap(c,text,maxW){const out=[];text.split('\n').forEach(par=>{let line='';for(const ch of par){const t=line+ch;if(c.measureText(t).width>maxW&&line){out.push(line);line=ch;}else line=t;}out.push(line);});return out;}
+function drawReport(c,W,measure){const r=calc(),fb=feedback(r),R=recoms();let y=0;const pad=44,cw=W-pad*2;
+ const T=(txt,size,col,x,yy,al)=>{if(measure)return;c.font=FONT(size);c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='top';c.fillText(txt,x,yy);};
+ const para=(txt,size,col,lh)=>{c.font=FONT(size);wrap(c,txt,cw).forEach(l=>{T(l,size,col,pad,y);y+=lh;});};
+ if(!measure){c.fillStyle='#0c1b3e';c.fillRect(0,0,W,100000);const g=c.createLinearGradient(0,0,0,240);g.addColorStop(0,'#173a7a');g.addColorStop(1,'#0c1b3e');c.fillStyle=g;c.fillRect(0,0,W,240);
+  c.fillStyle='#fff';c.fillRect(W-262,18,244,64);if(logoImgObj.complete)c.drawImage(logoImgObj,W-258,20,60,60);T('EARTH LJY',17,'#1b3c8a',W-192,30);T(MAIL,14,'#2b6cb0',W-192,54);}
+ y=28;T('★ MISSION COMPLETE ★',34,'#ffd166',pad,y);y+=50;T('바람길 탐사대 : 지상풍의 비밀',20,'#7fdbff',pad,y);y+=32;T(`${L.num} ${L.name} 대원  ·  ${new Date().toLocaleDateString('ko-KR')}`,16,'#cfd8ee',pad,y);y+=40;
+ const gc={A:'#5ee08a',B:'#7fdbff',C:'#ffd166',D:'#ffa94d',F:'#ff7b7b'}[r.g];T('최종 등급',16,'#9fb2db',pad,y+22);T(r.g,70,gc,pad+100,y);T(r.tot+' / 100점',30,'#ffd166',pad+190,y+18);y+=90;
+ const rows=[['1 직선 등압선 (세 힘의 평형)',r.s1,20],['2 지상 고·저기압',r.s2,20],['3 상층 vs 지상 (경각 측정)',r.s3,25],['4 퀴즈',r.s4,15],['4 서술형',r.s5,20]];
+ rows.forEach(x=>{T(x[0],15,'#e9effc',pad,y);if(!measure){c.fillStyle='#1d2f5e';c.fillRect(pad+300,y+3,cw-380,14);c.fillStyle='#4dabf7';c.fillRect(pad+300,y+3,(cw-380)*x[1]/x[2],14);}T(x[1]+'/'+x[2],15,'#ffd166',W-pad,y,'right');y+=28;});y+=14;
+ T('수행 과정 피드백',19,'#7fdbff',pad,y);y+=32;fb.forEach(p=>{para(p,15,'#e9effc',25);y+=8;});y+=10;
+ T('작성한 서술형 답안',19,'#7fdbff',pad,y);y+=32;ES.forEach((e,i)=>{para('서술 '+(i+1)+'. '+e.q.replace(/<[^>]+>/g,''),14.5,'#ffd166',23);para(L.essay[i]?L.essay[i].text:'(미작성)',15,'#e9effc',24);para(L.essay[i]&&L.essay[i].ok?'✔ 핵심 개념 서술 완료':'△ 보완 필요',14,L.essay[i]&&L.essay[i].ok?'#5ee08a':'#ff9b9b',22);y+=10;});
+ if(R.length&&r.g!=='A'){y+=6;T('등급 향상을 위한 보충 탐구',19,'#ff9ecb',pad,y);y+=32;R.forEach(x=>para('· '+x[2]+' (최대 +'+x[3]+'점)',15,'#ffd9b3',24));}
+ y+=20;T('EARTH LJY · '+MAIL,13,'#7f90b8',W/2,y,'center');y+=36;return y;}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function buildCanvas(){const W=1000;const m=document.createElement('canvas').getContext('2d');const H=Math.ceil(drawReport(m,W,true));
+ let sc=isIOS?Math.min(2,Math.sqrt(15000000/(W*H))):Math.min(2,Math.sqrt(60000000/(W*H)));sc=Math.max(0.5,sc);
+ const cv=document.createElement('canvas');cv.width=Math.floor(W*sc);cv.height=Math.floor(H*sc);const c=cv.getContext('2d');c.scale(sc,sc);drawReport(c,W,false);return cv;}
+function fname(){return `지상풍_미션결과_${L.num||''}${L.name||'대원'}.png`;}
+function saveImage(){toast('이미지를 만드는 중…',1500);setTimeout(()=>{let cv;try{cv=buildCanvas();}catch(e){toast('이미지를 만들지 못했어요. 다시 시도해 주세요.');return;}
+ cv.toBlob(blob=>{if(!blob||blob.size<1000){toast('이미지 생성에 실패했어요. 다시 시도해 주세요.');return;}const url=URL.createObjectURL(blob);
+  modal(`<h3 class="em2" style="margin-top:0">결과 이미지 미리보기</h3><img src="${url}" style="width:100%;border-radius:10px;border:1px solid #2b437e;-webkit-touch-callout:default">
+   <div class="tip">${isIOS?'아이패드·아이폰: ‘이미지 저장하기’를 누르면 공유 시트가 열려요. <span class="em">‘이미지 저장’</span> 또는 <span class="em">‘파일에 저장’</span>을 고르세요.<br>버튼이 작동하지 않으면 위 이미지를 <span class="em2">길게 눌러 ‘사진 앱에 저장’</span>하세요.':'‘이미지 저장하기’를 누르면 파일로 바로 내려받아요.'}</div>
+   <div class="row" style="margin-top:10px"><button class="btn go" style="flex:1" id="dlBtn">💾 이미지 저장하기</button><button class="btn" style="flex:1" onclick="closeModal()">닫기</button></div>`,true);
+  $('#dlBtn').onclick=async()=>{const file=new File([blob],fname(),{type:'image/png'});
+   if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'지상풍 미션 결과'});}catch(e){if(e.name!=='AbortError')toast('공유 시트를 열 수 없어요. 이미지를 길게 눌러 저장하세요.',4000);}return;}
+   if(isIOS){toast('이미지를 길게 눌러 ‘사진 앱에 저장’을 선택하세요.',4000);return;}
+   const a=document.createElement('a');a.href=url;a.download=fname();document.body.appendChild(a);a.click();a.remove();toast('✔ 이미지 파일을 내려받았어요.');};},'image/png');},60);}
+function savePDF(){let cv;try{cv=buildCanvas();}catch(e){toast('PDF용 이미지를 만들지 못했어요.');return;}const url=cv.toDataURL('image/png');const pa=$('#printArea');pa.innerHTML=`<img src="${url}">`;
+ const im=pa.querySelector('img');const pr=()=>setTimeout(()=>window.print(),250);if(im.complete)pr();else im.onload=pr;toast('인쇄 창에서 ‘PDF로 저장’을 선택하세요.',3500);}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#modalBox').querySelector('.opt'))closeModal();});
+
+/* ============ LOOP ============ */
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ try{if(cur===1){s1Step(dt);s1Draw();}else if(cur===2){s2Step(dt);s2Draw();}else if(cur===3){s3Draw(dt);}}catch(err){console.error(err);}
+ requestAnimationFrame(loop);}
+renderNav();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
